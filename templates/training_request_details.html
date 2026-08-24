@@ -1,0 +1,395 @@
+{% extends "base.html" %}
+
+{% block title %}Training Request Details{% endblock %}
+
+{% block content %}
+<style>
+  /* Fix modal scrolling on screen */
+  .modal-dialog-scrollable .modal-body {
+    max-height: 75vh;
+    overflow-y: auto !important;
+  }
+
+  @media print {
+    /* Hide everything in body by default */
+    body {
+      background-color: #fff !important;
+      color: #000 !important;
+    }
+
+    /* Hide sidebar, main container, navbar, and backdrop */
+    .modal-backdrop,
+    .container-fluid,
+    .modal-header,
+    .modal-footer,
+    .d-print-none {
+      display: none !important;
+    }
+
+    /* Reset Bootstrap modal wrappers for print */
+    .modal {
+      position: static !important;
+      display: block !important;
+      overflow: visible !important;
+      opacity: 1 !important;
+    }
+
+    .modal-dialog {
+      max-width: 100% !important;
+      width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      box-shadow: none !important;
+    }
+
+    .modal-content {
+      border: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+    }
+
+    /* Ensure form inputs print value text cleanly */
+    input.form-control {
+      border: none !important;
+      border-bottom: 1px solid #000 !important;
+      background: transparent !important;
+    }
+  }
+</style>
+
+<div class="container-fluid px-0 my-2">
+  <div class="p-4 bg-white border border-2 border-dark w-100">
+
+    <!-- Header Section -->
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-2 border-bottom border-dark">
+      <div>
+        <h3 class="fw-bold text-dark mb-1">Training Request Form Records</h3>
+        <p class="text-muted mb-0">Submitted requests and overview.</p>
+      </div>
+      <a href="{{ url_for('training_request_form') }}" class="btn btn-success fw-bold">
+        <i class="bi bi-file-earmark-plus me-1"></i> New Request Form
+      </a>
+    </div>
+
+    <!-- Summary Stats Bar -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-4">
+        <div class="p-3 border border-dark rounded bg-light text-center">
+          <h6 class="text-muted fw-bold mb-1">Total Request Forms</h6>
+          <h3 class="fw-bold mb-0 text-dark">{{ requests|length if requests is defined else 0 }}</h3>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="p-3 border border-dark rounded bg-light text-center">
+          <h6 class="text-muted fw-bold mb-1">Pending Approvals</h6>
+          <h3 class="fw-bold mb-0 text-warning">
+            {% set pending_count = namespace(value=0) %}
+            {% set approved_count = namespace(value=0) %}
+            {% if requests is defined and requests %}
+              {% for req in requests %}
+                {% if req.hod_sig and req.hod_sig|string|trim != '' and 
+                      req.gm_sig and req.gm_sig|string|trim != '' and 
+                      req.ceo_sig and req.ceo_sig|string|trim != '' and 
+                      req.sg_sig and req.sg_sig|string|trim != '' %}
+                  {% set approved_count.value = approved_count.value + 1 %}
+                {% else %}
+                  {% set pending_count.value = pending_count.value + 1 %}
+                {% endif %}
+              {% endfor %}
+            {% endif %}
+            {{ pending_count.value }}
+          </h3>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="p-3 border border-dark rounded bg-light text-center">
+          <h6 class="text-muted fw-bold mb-1">Fully Approved</h6>
+          <h3 class="fw-bold mb-0 text-success">
+            {{ approved_count.value }}
+          </h3>
+        </div>
+      </div>
+    </div>
+    <!-- Clean Summary Table -->
+    <div class="table-responsive">
+      <table class="table table-bordered border-dark align-middle mb-0 w-100">
+        <thead class="table-light border-dark">
+          <tr>
+            <th class="fw-bold text-center" style="width: 60px;">Sr #</th>
+            <th class="fw-bold">Department / Program</th>
+            <th class="fw-bold">Title of Training</th>
+            <th class="fw-bold">Schedule & Venue</th>
+            <th class="fw-bold text-center">Participants</th>
+            <th class="fw-bold text-center" style="width: 120px;">Status</th>
+            <th class="fw-bold text-center" style="width: 110px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if requests is defined and requests %}
+            {% for req in requests %}
+            <tr>
+             
+              <td class="text-center fw-bold">{{ loop.index }}</td>
+              <td class="fw-bold">{{ req.department_name if req.department_name else 'N/A' }}</td>
+              <td>{{ req.training_title if req.training_title else 'N/A' }}</td>
+              <td>
+                <div><strong>Date:</strong> {{ req.proposed_date }}</div>
+                <div><strong>Time:</strong> {{ req.timing_from }} - {{ req.timing_to }}</div>
+                <div><strong>Venue:</strong> {{ req.proposed_venue }}</div>
+              </td>
+              <td class="text-center">
+                <span class="badge bg-primary fs-6">{{ req.expected_participants }}</span>
+              </td>
+              <td class="text-center">
+                {% if req.hod_sig and req.hod_sig|string|trim != '' and 
+                      req.gm_sig and req.gm_sig|string|trim != '' and 
+                      req.ceo_sig and req.ceo_sig|string|trim != '' and 
+                      req.sg_sig and req.sg_sig|string|trim != '' %}
+                  <span class="badge bg-success">Approved</span>
+                {% else %}
+                  <span class="badge bg-warning text-dark">Pending</span>
+                {% endif %}
+              </td>
+              
+              <td class="text-center">
+                {% if req.hod_sig and req.gm_sig and req.ceo_sig and req.sg_sig %}
+                  <span class="badge bg-success">Approved</span>
+                {% else %}
+                  <span class="badge bg-warning text-dark">Pending</span>
+                {% endif %}
+              </td>
+
+              <td class="text-center">
+                <div class="d-flex justify-content-center gap-1">
+                  <!-- Eye Icon (Opens Modal) -->
+                  <button type="button" class="btn btn-sm btn-info text-white" data-bs-toggle="modal" data-bs-target="#viewModal{{ req.id }}" title="View Full Form">
+                    <i class="bi bi-eye-fill"></i>
+                  </button>
+
+                  <!-- Delete Button -->
+                  <form action="{{ url_for('delete_training_request', request_id=req.id) }}" method="POST" onsubmit="return confirm('Are you sure you want to delete this training request?');" style="display:inline;">
+                    <button type="submit" class="btn btn-sm btn-danger" title="Delete Form">
+                      <i class="bi bi-trash-fill"></i>
+                    </button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+            <tr>
+              <td colspan="7" class="text-center py-4 text-muted">
+                <i class="bi bi-inbox fs-2 d-block mb-2"></i>
+                No submitted training request records found.
+              </td>
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODALS SECTION -->
+{% if requests is defined and requests %}
+  {% for req in requests %}
+  <div class="modal fade" id="viewModal{{ req.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content border-dark">
+        <form action="{{ url_for('update_training_request', request_id=req.id) }}" method="POST">
+          <div class="modal-header bg-light border-bottom border-dark">
+            <h5 class="modal-title fw-bold">Training/Workshop Request Form</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body p-4 bg-white" style="overflow-y: auto;">
+            
+            <!-- ISOLATED PRINTABLE CONTAINER -->
+            <div id="printArea{{ req.id }}" class="border border-2 border-dark p-4 bg-white">
+              <h3 class="text-center fw-bold text-dark mb-4">Training/Workshop Request Form</h3>
+
+              <div class="d-flex flex-column gap-2 mb-3">
+                <div class="d-flex align-items-center">
+                  <span class="fw-bold me-2 text-nowrap">Name of Department/ Program:</span>
+                  <input type="text" name="department_name" class="form-control border-0 border-bottom border-dark rounded-0 px-1" value="{{ req.department_name }}">
+                </div>
+
+                <div class="d-flex align-items-center">
+                  <span class="fw-bold me-2 text-nowrap">Title of Training:</span>
+                  <input type="text" name="training_title" class="form-control border-0 border-bottom border-dark rounded-0 px-1" value="{{ req.training_title }}">
+                </div>
+
+                <div class="d-flex align-items-center flex-wrap gap-3 my-1">
+                  <div class="d-flex align-items-center">
+                    <span class="fw-bold me-2 text-nowrap">Proposed Date:</span>
+                    <input type="date" name="proposed_date" class="form-control form-control-sm border-0 border-bottom border-dark rounded-0" value="{{ req.proposed_date }}">
+                  </div>
+
+                  <div class="d-flex align-items-center">
+                    <span class="fw-bold me-2 text-nowrap">Proposed No. of Day/s:</span>
+                    <input type="text" name="proposed_days" class="form-control form-control-sm border-0 border-bottom border-dark rounded-0 text-center" style="width: 70px;" value="{{ req.proposed_days }}">
+                  </div>
+
+                  <div class="d-flex align-items-center">
+                    <span class="fw-bold me-2 text-nowrap">Proposed Timing:</span>
+                    <input type="time" name="timing_from" class="form-control form-control-sm border-0 border-bottom border-dark rounded-0" value="{{ req.timing_from }}">
+                    <span class="fw-bold mx-2">To</span>
+                    <input type="time" name="timing_to" class="form-control form-control-sm border-0 border-bottom border-dark rounded-0" value="{{ req.timing_to }}">
+                  </div>
+                </div>
+
+                <div class="d-flex align-items-center">
+                  <span class="fw-bold me-2 text-nowrap">Proposed Venue:</span>
+                  <input type="text" name="proposed_venue" class="form-control border-0 border-bottom border-dark rounded-0 px-1" value="{{ req.proposed_venue }}">
+                </div>
+
+                <div class="d-flex align-items-center">
+                  <span class="fw-bold me-2 text-nowrap">For (Participants Details):</span>
+                  <input type="text" name="participant_details" class="form-control border-0 border-bottom border-dark rounded-0 px-1" value="{{ req.participant_details }}">
+                </div>
+
+                <div class="d-flex align-items-center">
+                  <span class="fw-bold me-2 text-nowrap">Expected Number of Participants:</span>
+                  <input type="number" name="expected_participants" class="form-control border-0 border-bottom border-dark rounded-0 px-1" value="{{ req.expected_participants }}">
+                </div>
+
+                <div class="d-flex align-items-center">
+                  <span class="fw-bold me-2 text-nowrap">Topics/Contents:</span>
+                  <input type="text" name="topics_contents" class="form-control border-0 border-bottom border-dark rounded-0 px-1" value="{{ req.topics_contents }}">
+                </div>
+              </div>
+
+              <!-- Sub-Topics Table -->
+              <table class="table table-bordered border-dark mb-0 w-100">
+                <thead>
+                  <tr>
+                    <th style="width: 60px;" class="text-center align-middle fw-bold">Sr. #</th>
+                    <th class="text-center align-middle fw-bold">Contents / Sub-Topics</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="text-center fw-bold align-middle">1</td>
+                    <td class="p-1"><input type="text" name="content_1" class="form-control border-0" value="{{ req.content_1 }}"></td>
+                  </tr>
+                  <tr>
+                    <td class="text-center fw-bold align-middle">2</td>
+                    <td class="p-1"><input type="text" name="content_2" class="form-control border-0" value="{{ req.content_2 }}"></td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <!-- Expected Outcomes -->
+              <div class="border border-top-0 border-dark p-3 mb-0">
+                <span class="fw-bold d-block mb-2">Expected Outcomes:</span>
+                <input type="text" name="outcome_1" class="form-control border-0 border-bottom border-dark rounded-0 mb-2 px-1" value="{{ req.outcome_1 }}">
+                <input type="text" name="outcome_2" class="form-control border-0 border-bottom border-dark rounded-0 mb-2 px-1" value="{{ req.outcome_2 }}">
+                <input type="text" name="outcome_3" class="form-control border-0 border-bottom border-dark rounded-0 px-1" value="{{ req.outcome_3 }}">
+              </div>
+
+              <!-- Remarks & Signatures -->
+              <div class="border border-top-0 border-dark p-3">
+                <span class="fw-bold d-block mb-2">Remarks of Concerned HoD</span>
+                <input type="text" name="hod_remarks_1" class="form-control border-0 border-bottom border-dark rounded-0 mb-3 px-1" value="{{ req.hod_remarks_1 }}">
+                <div class="d-flex flex-column align-items-end pe-3">
+                  <div class="mb-2 d-flex align-items-center" style="width: 280px;">
+                    <strong class="me-1">Signature:</strong> 
+                    <input type="text" name="hod_sig" class="form-control form-control-sm border-0 border-bottom border-dark rounded-0 px-1" value="{{ req.hod_sig }}">
+                  </div>
+                  <div class="d-flex align-items-center" style="width: 280px;">
+                    <strong class="me-1">Dated:</strong> 
+                    <input type="date" name="hod_date" class="form-control form-control-sm border-0 border-bottom border-dark rounded-0 px-1" value="{{ req.hod_date }}">
+                  </div>
+                </div>
+              </div>
+
+              <div class="border border-top-0 border-dark p-3">
+                <span class="fw-bold d-block mb-2">Remarks of GM Organizational & Human Development</span>
+                <input type="text" name="gm_remarks_1" class="form-control border-0 border-bottom border-dark rounded-0 mb-3 px-1" value="{{ req.gm_remarks_1 }}">
+                <div class="d-flex flex-column align-items-end pe-3">
+                  <div class="mb-2 d-flex align-items-center" style="width: 280px;">
+                    <strong class="me-1">Signature:</strong> 
+                    <input type="text" name="gm_sig" class="form-control form-control-sm border-0 border-bottom border-dark rounded-0 px-1" value="{{ req.gm_sig }}">
+                  </div>
+                  <div class="d-flex align-items-center" style="width: 280px;">
+                    <strong class="me-1">Dated:</strong> 
+                    <input type="date" name="gm_date" class="form-control form-control-sm border-0 border-bottom border-dark rounded-0 px-1" value="{{ req.gm_date }}">
+                  </div>
+                </div>
+              </div>
+
+              <div class="border border-top-0 border-dark p-3">
+                <span class="fw-bold d-block mb-2">Remarks of Chief Executive Officer</span>
+                <input type="text" name="ceo_remarks_1" class="form-control border-0 border-bottom border-dark rounded-0 mb-3 px-1" value="{{ req.ceo_remarks_1 }}">
+                <div class="d-flex flex-column align-items-end pe-3">
+                  <div class="mb-2 d-flex align-items-center" style="width: 280px;">
+                    <strong class="me-1">Signature:</strong> 
+                    <input type="text" name="ceo_sig" class="form-control form-control-sm border-0 border-bottom border-dark rounded-0 px-1" value="{{ req.ceo_sig }}">
+                  </div>
+                  <div class="d-flex align-items-center" style="width: 280px;">
+                    <strong class="me-1">Dated:</strong> 
+                    <input type="date" name="ceo_date" class="form-control form-control-sm border-0 border-bottom border-dark rounded-0 px-1" value="{{ req.ceo_date }}">
+                  </div>
+                </div>
+              </div>
+
+              <div class="border border-top-0 border-dark p-3">
+                <span class="fw-bold d-block mb-2">Remarks of Secretary General</span>
+                <input type="text" name="sg_remarks_1" class="form-control border-0 border-bottom border-dark rounded-0 mb-3 px-1" value="{{ req.sg_remarks_1 }}">
+                <div class="d-flex flex-column align-items-end pe-3">
+                  <div class="mb-2 d-flex align-items-center" style="width: 280px;">
+                    <strong class="me-1">Signature:</strong> 
+                    <input type="text" name="sg_sig" class="form-control form-control-sm border-0 border-bottom border-dark rounded-0 px-1" value="{{ req.sg_sig }}">
+                  </div>
+                  <div class="d-flex align-items-center" style="width: 280px;">
+                    <strong class="me-1">Dated:</strong> 
+                    <input type="date" name="sg_date" class="form-control form-control-sm border-0 border-bottom border-dark rounded-0 px-1" value="{{ req.sg_date }}">
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+          </div>
+          <div class="modal-footer bg-light border-top border-dark">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="submit" class="btn btn-primary fw-bold">Update Record</button>
+            
+            <!-- SAVE PDF / PRINT BUTTON -->
+            <button type="button" class="btn btn-success fw-bold" onclick="printSingleForm('printArea{{ req.id }}')">
+              <i class="bi bi-file-earmark-pdf-fill me-1"></i> Save PDF / Print
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+{% endif %}
+
+<!-- SCRIPT TO PRINT ONLY THE FORM -->
+<script>
+  function printSingleForm(elementId) {
+    var printContent = document.getElementById(elementId).outerHTML;
+    var printWindow = window.open('', '', 'height=800,width=1000');
+    
+    printWindow.document.write('<html><head><title>Training Request Form</title>');
+    printWindow.document.write('<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">');
+    printWindow.document.write('<style>');
+    printWindow.document.write('body { font-family: Arial, sans-serif; padding: 20px; background: #fff !important; }');
+    printWindow.document.write('input.form-control { border: none !important; border-bottom: 1px solid #000 !important; background: transparent !important; box-shadow: none !important; }');
+    printWindow.document.write('</style>');
+    printWindow.document.write('</head><body>');
+    printWindow.document.write(printContent);
+    printWindow.document.write('</body></html>');
+    
+    printWindow.document.close();
+    printWindow.focus();
+    
+    setTimeout(function() {
+      printWindow.print();
+      printWindow.close();
+    }, 500);
+  }
+</script>
+{% endblock %}

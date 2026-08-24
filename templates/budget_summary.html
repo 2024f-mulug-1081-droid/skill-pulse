@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+
+{% block title %}Training Budget Summary{% endblock %}
+
+{% block content %}
+<!-- Full-width container with zero padding -->
+<div class="container-fluid p-0 m-0 w-100">
+
+  <!-- Print Button Bar Only -->
+  <div class="d-flex justify-content-end p-2 bg-white border-bottom d-print-none">
+    <button type="button" class="btn btn-sm btn-warning" onclick="window.print()">
+      Print Section
+    </button>
+  </div>
+
+  <!-- Budget Summary Document -->
+  <div class="w-100 p-0 m-0" style="background: #ffffff;">
+
+    <!-- Main Banner Header -->
+    <div class="text-center text-white fw-bold py-2 w-100" style="background-color: #1a4d7c; font-size: 1.3rem; letter-spacing: 0.5px;">
+      TRAINING BUDGET SUMMARY
+    </div>
+
+    <!-- Organization Sub-banner -->
+    <div class="text-center text-white fw-bold py-1 w-100" style="background-color: #5b8dbd; font-size: 1.1rem;">
+      ABC
+    </div>
+
+    <!-- Info Details Bar -->
+    <div class="text-center fw-bold py-2 px-2 w-100" style="background-color: #ffffff; color: #cc0000; font-size: 0.95rem; border-bottom: 1px solid #c0c0c0;">
+      Duration: July 24, 2026 to July 25, 2026 &nbsp;|&nbsp; 
+      Participants: 80 &nbsp;|&nbsp; 
+      Days: 2
+    </div>
+
+    <!-- Linked Budget Table -->
+    <div class="table-responsive w-100 m-0 p-0">
+      <table class="table table-bordered mb-0 align-middle w-100" style="border-color: #b0c4de;" id="summaryTable">
+        <thead>
+          <tr class="text-white text-center align-middle" style="background-color: #198754; font-size: 0.95rem;">
+            <th style="width: 60px;" class="py-2">Sr.</th>
+            <th class="text-start py-2 ps-3">Budget Head</th>
+            <th style="width: 20%;" class="py-2">Total (PKR)</th>
+            <th style="width: 20%;" class="py-2">In-kind (PKR)</th>
+            <th style="width: 20%;" class="py-2">Payable (PKR)</th>
+          </tr>
+        </thead>
+        <tbody style="font-size: 0.92rem;">
+          <tr data-section="trainer">
+            <td class="text-center fw-bold">1</td>
+            <td class="fw-bold ps-3">Trainer & Training Material</td>
+            <td class="text-end pe-3 row-total">{{ summary.get('training_material', {}).get('total', 0) if summary else 0 }}</td>
+            <td class="text-end pe-3 row-inkind">{{ summary.get('training_material', {}).get('in_kind', 0) if summary else 0 }}</td>
+            <td class="text-end fw-bold pe-3 row-payable">{{ summary.get('training_material', {}).get('payable', 0) if summary else 0 }}</td>
+          </tr>
+          <tr data-section="meals">
+            <td class="text-center fw-bold">2</td>
+            <td class="fw-bold ps-3">Meals & Refreshments</td>
+            <td class="text-end pe-3 row-total">{{ summary.get('meals_refreshments', {}).get('total', 0) if summary else 0 }}</td>
+            <td class="text-end pe-3 row-inkind">{{ summary.get('meals_refreshments', {}).get('in_kind', 0) if summary else 0 }}</td>
+            <td class="text-end fw-bold pe-3 row-payable">{{ summary.get('meals_refreshments', {}).get('payable', 0) if summary else 0 }}</td>
+          </tr>
+          <tr data-section="accommodation">
+            <td class="text-center fw-bold">3</td>
+            <td class="fw-bold ps-3">Accommodation</td>
+            <td class="text-end pe-3 row-total">{{ summary.get('accommodation', {}).get('total', 0) if summary else 0 }}</td>
+            <td class="text-end pe-3 row-inkind">{{ summary.get('accommodation', {}).get('in_kind', 0) if summary else 0 }}</td>
+            <td class="text-end fw-bold pe-3 row-payable">{{ summary.get('accommodation', {}).get('payable', 0) if summary else 0 }}</td>
+          </tr>
+          <tr data-section="transportation">
+            <td class="text-center fw-bold">4</td>
+            <td class="fw-bold ps-3">Transportation</td>
+            <td class="text-end pe-3 row-total">{{ summary.get('transportation', {}).get('total', 0) if summary else 0 }}</td>
+            <td class="text-end pe-3 row-inkind">{{ summary.get('transportation', {}).get('in_kind', 0) if summary else 0 }}</td>
+            <td class="text-end fw-bold pe-3 row-payable">{{ summary.get('transportation', {}).get('payable', 0) if summary else 0 }}</td>
+          </tr>
+          <tr data-section="branding">
+            <td class="text-center fw-bold">5</td>
+            <td class="fw-bold ps-3">Branding</td>
+            <td class="text-end pe-3 row-total">{{ summary.get('branding', {}).get('total', 0) if summary else 0 }}</td>
+            <td class="text-end pe-3 row-inkind">{{ summary.get('branding', {}).get('in_kind', 0) if summary else 0 }}</td>
+            <td class="text-end fw-bold pe-3 row-payable">{{ summary.get('branding', {}).get('payable', 0) if summary else 0 }}</td>
+          </tr>
+          <tr data-section="stationery">
+            <td class="text-center fw-bold">6</td>
+            <td class="fw-bold ps-3">Stationery</td>
+            <td class="text-end pe-3 row-total">{{ summary.get('stationary', {}).get('total', 0) if summary else 0 }}</td>
+            <td class="text-end pe-3 row-inkind">{{ summary.get('stationary', {}).get('in_kind', 0) if summary else 0 }}</td>
+            <td class="text-end fw-bold pe-3 row-payable">{{ summary.get('stationary', {}).get('payable', 0) if summary else 0 }}</td>
+          </tr>
+          <tr data-section="staff_overtime">
+            <td class="text-center fw-bold">7</td>
+            <td class="fw-bold ps-3">Staff Overtime</td>
+            <td class="text-end pe-3 row-total">{{ summary.get('branding_staff', {}).get('total', 0) if summary else 0 }}</td>
+            <td class="text-end pe-3 row-inkind">{{ summary.get('branding_staff', {}).get('in_kind', 0) if summary else 0 }}</td>
+            <td class="text-end fw-bold pe-3 row-payable">{{ summary.get('branding_staff', {}).get('payable', 0) if summary else 0 }}</td>
+          </tr>
+          <tr data-section="miscellaneous">
+            <td class="text-center fw-bold">8</td>
+            <td class="fw-bold ps-3">Miscellaneous / Contingency</td>
+            <td class="text-end pe-3 row-total">{{ summary.get('miscellaneous', {}).get('total', 0) if summary else 0 }}</td>
+            <td class="text-end pe-3 row-inkind">{{ summary.get('miscellaneous', {}).get('in_kind', 0) if summary else 0 }}</td>
+            <td class="text-end fw-bold pe-3 row-payable">{{ summary.get('miscellaneous', {}).get('payable', 0) if summary else 0 }}</td>
+          </tr>
+
+          <!-- GRAND TOTAL ROW -->
+          <tr style="background-color: #c2dabe;" class="fw-bold align-middle">
+            <td colspan="2" class="ps-3 py-2 text-dark fs-6">GRAND TOTAL (OVERALL BUDGET)</td>
+            <td class="text-end py-2 pe-3 fs-6" id="grandTotal">0</td>
+            <td class="text-end py-2 pe-3 fs-6" id="grandInKind">0</td>
+            <td class="text-end py-2 pe-3 fs-6" id="grandPayable">0</td>
+          </tr>
+
+          <!-- PAYABLE TOTAL ROW -->
+          <tr style="background-color: #fef1cc;" class="fw-bold align-middle">
+            <td colspan="4" class="ps-3 py-2 text-dark fs-6">PAYABLE TOTAL (excl. in-kind)</td>
+            <td class="text-end py-2 pe-3 fs-6" id="finalPayableTotal">0</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Facilities Banner Footer -->
+    <div class="text-center fw-bold py-2 px-3 w-100" style="background-color: #ffff00; color: #cc0000; font-size: 0.9rem;">
+      Hall: U-Shaped &nbsp;|&nbsp; 
+      Projector & Screen: Yes &nbsp;|&nbsp; 
+      Laser Pointer: No &nbsp;|&nbsp; 
+      White Board: Yes &nbsp;|&nbsp; 
+      Wi-Fi: Yes &nbsp;|&nbsp; 
+      Online Participation: No
+    </div>
+
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // Definitive map of keys expected from sub-pages
+    const sections = [
+        { keys: ['training_material', 'trainer', '1_training_material'], section: 'trainer' },
+        { keys: ['meals_refreshments', 'meals', '2_meals'], section: 'meals' },
+        { keys: ['accommodation', '3_accommodation'], section: 'accommodation' },
+        { keys: ['transportation', '4_transportation'], section: 'transportation' },
+        { keys: ['branding', '5_branding'], section: 'branding' },
+        { keys: ['stationary', 'stationery', '6_stationary'], section: 'stationery' },
+        { keys: ['staff_overtime', 'branding_staff', '7_staff_overtime'], section: 'staff_overtime' },
+        { keys: ['miscellaneous', '8_miscellaneous'], section: 'miscellaneous' }
+    ];
+
+    let sumTotal = 0;
+    let sumInKind = 0;
+    let sumPayable = 0;
+
+    function cleanNum(val) {
+        if (!val) return 0;
+        let parsed = parseFloat(String(val).replace(/,/g, ''));
+        return (isNaN(parsed) || parsed < 0) ? 0 : parsed;
+    }
+
+    let savedData = JSON.parse(localStorage.getItem('budgetTotals')) || {};
+
+    sections.forEach(item => {
+        let row = document.querySelector(`tr[data-section="${item.section}"]`);
+        if (row) {
+            let totalElem = row.querySelector('.row-total');
+            let inKindElem = row.querySelector('.row-inkind');
+            let payableElem = row.querySelector('.row-payable');
+
+            // Search across possible aliases in LocalStorage
+            let secData = {};
+            for (let k of item.keys) {
+                if (savedData[k]) {
+                    secData = savedData[k];
+                    break;
+                }
+            }
+
+            // Fallback: Check LocalStorage first, then Flask Jinja rendered values
+            let totalVal = secData.total !== undefined ? cleanNum(secData.total) : cleanNum(totalElem.textContent);
+            let inKindVal = secData.in_kind !== undefined ? cleanNum(secData.in_kind) : cleanNum(inKindElem.textContent);
+            let payableVal = secData.payable !== undefined ? cleanNum(secData.payable) : cleanNum(payableElem.textContent);
+
+            // Auto-adjust payable if only total/inkind present
+            if (payableVal === 0 && totalVal > 0) {
+                payableVal = Math.max(0, totalVal - inKindVal);
+            }
+
+            totalElem.textContent = totalVal > 0 ? totalVal.toLocaleString() : '0';
+            inKindElem.textContent = inKindVal > 0 ? inKindVal.toLocaleString() : '0';
+            payableElem.textContent = payableVal > 0 ? payableVal.toLocaleString() : '0';
+
+            sumTotal += totalVal;
+            sumInKind += inKindVal;
+            sumPayable += payableVal;
+        }
+    });
+
+    document.getElementById('grandTotal').textContent = sumTotal.toLocaleString();
+    document.getElementById('grandInKind').textContent = sumInKind.toLocaleString();
+    document.getElementById('grandPayable').textContent = sumPayable.toLocaleString();
+    document.getElementById('finalPayableTotal').textContent = sumPayable.toLocaleString();
+});
+</script>
+{% endblock %}

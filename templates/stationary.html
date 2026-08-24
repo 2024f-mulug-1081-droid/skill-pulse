@@ -1,0 +1,366 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid mt-4 pb-5">
+    <div class="card shadow-sm border-0 rounded-3 mb-4">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center py-3">
+            <div>
+                <h5 class="mb-0 fw-bold"><i class="bi bi-pencil-square me-2"></i>5. STATIONERY</h5>
+                <small class="text-white-50">Shortcuts: <kbd class="bg-dark text-light">Shift + Del</kbd> (Row) | <kbd class="bg-dark text-light">Alt + Del</kbd> (Column)</small>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" class="btn btn-sm btn-light text-primary fw-bold shadow-sm" onclick="addRow()">
+                    <i class="bi bi-plus-circle me-1"></i> Add Row
+                </button>
+                <button type="button" class="btn btn-sm btn-light text-primary fw-bold shadow-sm" onclick="addColumn()">
+                    <i class="bi bi-layout-three-columns me-1"></i> Add Column
+                </button>
+                <button type="button" class="btn btn-sm btn-warning text-dark fw-bold shadow-sm" onclick="window.print()">
+                    <i class="bi bi-printer-fill me-1"></i> Print Table
+                </button>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered mb-0 align-middle" id="stationaryTable">
+                    <thead class="table-dark text-center align-middle">
+                        <tr id="headerRow">
+                            <th style="width: 50px;">Sr.</th>
+                            <th>Description</th>
+                            <th style="width: 100px;">Qty</th>
+                            <th style="width: 130px;">Rate (PKR)</th>
+                            <th style="width: 140px;">Amount (PKR)</th>
+                            <th style="width: 130px;">Payment Mode</th>
+                            <th>Remarks</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr>
+                            <td class="text-center row-sr fw-bold text-muted">1</td>
+                            <td><input type="text" class="form-control" value="A4 Paper Rim"></td>
+                            <td><input type="number" min="0" class="form-control qty text-end" value="0" oninput="calculateRow(this)"></td>
+                            <td class="bg-warning-subtle"><input type="number" min="0" step="any" class="form-control rate text-end fw-semibold" value="0" oninput="calculateRow(this)"></td>
+                            <td><input type="number" min="0" step="any" class="form-control fw-bold amount text-end text-primary" value="0" oninput="handleAmountManualEdit(this)"></td>
+                            <td><input type="text" class="form-control text-center" value="Cash"></td>
+                            <td><input type="text" class="form-control" value=""></td>
+                        </tr>
+                        <tr>
+                            <td class="text-center row-sr fw-bold text-muted">2</td>
+                            <td><input type="text" class="form-control" value="Pens / Markers Box"></td>
+                            <td><input type="number" min="0" class="form-control qty text-end" value="0" oninput="calculateRow(this)"></td>
+                            <td class="bg-warning-subtle"><input type="number" min="0" step="any" class="form-control rate text-end fw-semibold" value="0" oninput="calculateRow(this)"></td>
+                            <td><input type="number" min="0" step="any" class="form-control fw-bold amount text-end text-primary" value="0" oninput="handleAmountManualEdit(this)"></td>
+                            <td><input type="text" class="form-control text-center" value="Cash"></td>
+                            <td><input type="text" class="form-control" value=""></td>
+                        </tr>
+                        <tr>
+                            <td class="text-center row-sr fw-bold text-muted">3</td>
+                            <td><input type="text" class="form-control" value="Notepads / Writing Pads"></td>
+                            <td><input type="number" min="0" class="form-control qty text-end" value="0" oninput="calculateRow(this)"></td>
+                            <td class="bg-warning-subtle"><input type="number" min="0" step="any" class="form-control rate text-end fw-semibold" value="0" oninput="calculateRow(this)"></td>
+                            <td><input type="number" min="0" step="any" class="form-control fw-bold amount text-end text-primary" value="0" oninput="handleAmountManualEdit(this)"></td>
+                            <td><input type="text" class="form-control text-center" value="Cash"></td>
+                            <td><input type="text" class="form-control" value=""></td>
+                        </tr>
+                        <tr>
+                            <td class="text-center row-sr fw-bold text-muted">4</td>
+                            <td><input type="text" class="form-control" value="Files / Folders"></td>
+                            <td><input type="number" min="0" class="form-control qty text-end" value="0" oninput="calculateRow(this)"></td>
+                            <td class="bg-warning-subtle"><input type="number" min="0" step="any" class="form-control rate text-end fw-semibold" value="0" oninput="calculateRow(this)"></td>
+                            <td><input type="number" min="0" step="any" class="form-control fw-bold amount text-end text-primary" value="0" oninput="handleAmountManualEdit(this)"></td>
+                            <td><input type="text" class="form-control text-center" value="Cash"></td>
+                            <td><input type="text" class="form-control" value=""></td>
+                        </tr>
+                    </tbody>
+                    <tfoot class="fw-bold">
+                        <tr class="table-warning">
+                            <td colspan="4" class="text-end footer-label">TOTAL (PKR):</td>
+                            <td id="grandTotal" class="text-end text-dark" colspan="3">0</td>
+                        </tr>
+                        <tr class="table-danger">
+                            <td colspan="4" class="text-end footer-label">IN-KIND (PKR):</td>
+                            <td colspan="3"><input type="number" min="0" step="any" class="form-control border-0 bg-transparent fw-bold text-end p-0 text-danger" id="inKind" value="0" oninput="calculateTotals()"></td>
+                        </tr>
+                        <tr class="table-success">
+                            <td colspan="4" class="text-end footer-label">PAYABLE AMOUNT (PKR):</td>
+                            <td id="payableTotal" class="text-end text-success fs-6" colspan="3">0</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let selectedRow = null;
+let selectedColIndex = null;
+const STORAGE_KEY = 'stationary_table_data_v2';
+
+document.addEventListener("DOMContentLoaded", function() {
+    loadData();
+});
+
+document.getElementById('tableBody').addEventListener('click', function(e) {
+    let td = e.target.closest('td, th');
+    let tr = e.target.closest('tr');
+    if (!td || !tr) return;
+    if (selectedRow) selectedRow.classList.remove('table-active');
+    selectedRow = tr;
+    selectedRow.classList.add('table-active');
+    selectedColIndex = td.cellIndex;
+});
+
+document.getElementById('stationaryTable').addEventListener('input', function() {
+    saveData();
+});
+
+document.addEventListener('keydown', function(e) {
+    if ((e.key === 'Delete' || e.key === 'Backspace') && e.shiftKey && selectedRow) {
+        e.preventDefault();
+        selectedRow.remove();
+        selectedRow = null;
+        updateSerialNumbers();
+        calculateTotals();
+        saveData();
+    }
+    if ((e.key === 'Delete' || e.key === 'Backspace') && e.altKey && selectedColIndex !== null) {
+        e.preventDefault();
+        if (selectedColIndex <= 1 || selectedColIndex === 4) {
+            alert("Standard core columns delete nahi ho sakti!");
+            return;
+        }
+        let headerRow = document.getElementById('headerRow');
+        if (headerRow.cells[selectedColIndex]) headerRow.cells[selectedColIndex].remove();
+        let rows = document.getElementById('tableBody').rows;
+        for (let i = 0; i < rows.length; i++) {
+            if (rows[i].cells[selectedColIndex]) rows[i].cells[selectedColIndex].remove();
+        }
+        let footerLabels = document.querySelectorAll('.footer-label');
+        footerLabels.forEach(label => {
+            let currentSpan = parseInt(label.getAttribute('colspan')) || 4;
+            if (currentSpan > 1) label.setAttribute('colspan', currentSpan - 1);
+        });
+        selectedColIndex = null;
+        calculateTotals();
+        saveData();
+    }
+});
+
+function addRow() {
+    let tbody = document.getElementById('tableBody');
+    let colCount = document.getElementById('headerRow').cells.length;
+    let newRow = document.createElement('tr');
+    
+    let html = `<td class="text-center row-sr fw-bold text-muted">1</td>`;
+    html += `<td><input type="text" class="form-control" value=""></td>`;
+    html += `<td><input type="number" min="0" class="form-control qty text-end" value="0" oninput="calculateRow(this)"></td>`;
+    html += `<td class="bg-warning-subtle"><input type="number" min="0" step="any" class="form-control rate text-end fw-semibold" value="0" oninput="calculateRow(this)"></td>`;
+    html += `<td><input type="number" min="0" step="any" class="form-control fw-bold amount text-end text-primary" value="0" oninput="handleAmountManualEdit(this)"></td>`;
+    html += `<td><input type="text" class="form-control text-center" value="Cash"></td>`;
+    html += `<td><input type="text" class="form-control" value=""></td>`;
+
+    for (let i = 7; i < colCount; i++) {
+        html += `<td><input type="text" class="form-control" value=""></td>`;
+    }
+
+    newRow.innerHTML = html;
+    tbody.appendChild(newRow);
+    updateSerialNumbers();
+    calculateTotals();
+    saveData();
+}
+
+function addColumn() {
+    let columnName = prompt("Naye Column ka Naam likhein:", "New Column");
+    if (!columnName) return;
+
+    let headerRow = document.getElementById('headerRow');
+    let th = document.createElement('th');
+    th.textContent = columnName;
+    headerRow.appendChild(th);
+
+    let rows = document.getElementById('tableBody').rows;
+    for (let i = 0; i < rows.length; i++) {
+        let td = document.createElement('td');
+        td.innerHTML = `<input type="text" class="form-control" value="">`;
+        rows[i].appendChild(td);
+    }
+
+    let footerLabels = document.querySelectorAll('.footer-label');
+    footerLabels.forEach(label => {
+        let currentSpan = parseInt(label.getAttribute('colspan')) || 4;
+        label.setAttribute('colspan', currentSpan + 1);
+    });
+
+    saveData();
+}
+
+function updateSerialNumbers() {
+    let rows = document.querySelectorAll('#tableBody tr');
+    rows.forEach((row, index) => {
+        let srCell = row.querySelector('.row-sr');
+        if (srCell) srCell.textContent = index + 1;
+    });
+}
+
+function sanitizeNumber(val) {
+    let num = parseFloat(val);
+    if (isNaN(num) || num < 0 || Object.is(num, -0)) return 0;
+    return num;
+}
+
+function calculateRow(input) {
+    let row = input.closest('tr');
+    let qtyInput = row.querySelector('.qty');
+    let rateInput = row.querySelector('.rate');
+
+    let qty = sanitizeNumber(qtyInput ? qtyInput.value : 0);
+    let rate = sanitizeNumber(rateInput ? rateInput.value : 0);
+
+    if (qtyInput) qtyInput.value = qty;
+    if (rateInput) rateInput.value = rate;
+
+    let amount = rate * qty;
+    let amountInput = row.querySelector('.amount');
+    if (amountInput) {
+        amountInput.value = amount;
+    }
+    calculateTotals();
+    saveData();
+}
+
+function handleAmountManualEdit(input) {
+    let val = sanitizeNumber(input.value);
+    input.value = val;
+    calculateTotals();
+    saveData();
+}
+
+function calculateTotals() {
+    let rows = document.querySelectorAll('#tableBody tr');
+    let total = 0;
+
+    rows.forEach(row => {
+        let amountInput = row.querySelector('.amount');
+        let amountVal = sanitizeNumber(amountInput ? amountInput.value : 0);
+        total += amountVal;
+    });
+
+    let inKindInput = document.getElementById('inKind');
+    let inKind = sanitizeNumber(inKindInput ? inKindInput.value : 0);
+    if (inKindInput) inKindInput.value = inKind;
+
+    let payable = Math.max(0, total - inKind);
+
+    document.getElementById('grandTotal').textContent = total.toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 2});
+    document.getElementById('payableTotal').textContent = payable.toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 2});
+    
+    // External Budget Totals Update
+    let budgetData = JSON.parse(localStorage.getItem('budgetTotals')) || {};
+    budgetData['stationery'] = {
+        total: total,
+        payable: payable,
+        in_kind: inKind
+    };
+    localStorage.setItem('budgetTotals', JSON.stringify(budgetData));
+
+    // Direct Syncing for Summary Dashboard Fallback
+    localStorage.setItem('category_stationery', total);
+    localStorage.setItem('sub_stationery', total);
+}
+
+function saveData() {
+    let headers = [];
+    document.querySelectorAll('#headerRow th').forEach(th => headers.push(th.textContent.trim()));
+
+    let rowsData = [];
+    document.querySelectorAll('#tableBody tr').forEach(tr => {
+        let rowValues = [];
+        tr.querySelectorAll('td').forEach((td) => {
+            let input = td.querySelector('input');
+            if (input) {
+                rowValues.push(input.value);
+            } else {
+                rowValues.push(td.textContent.trim());
+            }
+        });
+        rowsData.push(rowValues);
+    });
+
+    let data = {
+        headers: headers,
+        rows: rowsData,
+        inKind: document.getElementById('inKind').value || 0
+    };
+
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function loadData() {
+    let saved = localStorage.getItem(STORAGE_KEY);
+    if (!saved) {
+        calculateTotals();
+        return;
+    }
+
+    try {
+        let data = JSON.parse(saved);
+        if (!data || !data.rows || data.rows.length === 0) {
+            calculateTotals();
+            return;
+        }
+
+        let headerRow = document.getElementById('headerRow');
+        headerRow.innerHTML = '';
+        data.headers.forEach((h, index) => {
+            let th = document.createElement('th');
+            th.textContent = h;
+            if (index === 0) th.style.width = "50px";
+            headerRow.appendChild(th);
+        });
+
+        let tbody = document.getElementById('tableBody');
+        tbody.innerHTML = '';
+
+        data.rows.forEach(rowData => {
+            let tr = document.createElement('tr');
+            let rowHtml = '';
+
+            rowData.forEach((val, colIdx) => {
+                let cleanVal = val === null || val === undefined ? '' : val;
+                if (colIdx === 0) {
+                    rowHtml += `<td class="text-center row-sr fw-bold text-muted">${cleanVal}</td>`;
+                } else if (colIdx === 2) {
+                    rowHtml += `<td><input type="number" min="0" class="form-control qty text-end" value="${sanitizeNumber(cleanVal)}" oninput="calculateRow(this)"></td>`;
+                } else if (colIdx === 3) {
+                    rowHtml += `<td class="bg-warning-subtle"><input type="number" min="0" step="any" class="form-control rate text-end fw-semibold" value="${sanitizeNumber(cleanVal)}" oninput="calculateRow(this)"></td>`;
+                } else if (colIdx === 4) {
+                    rowHtml += `<td><input type="number" min="0" step="any" class="form-control fw-bold amount text-end text-primary" value="${sanitizeNumber(cleanVal)}" oninput="handleAmountManualEdit(this)"></td>`;
+                } else if (colIdx === 5) {
+                    rowHtml += `<td><input type="text" class="form-control text-center" value="${cleanVal}"></td>`;
+                } else {
+                    rowHtml += `<td><input type="text" class="form-control" value="${cleanVal}"></td>`;
+                }
+            });
+
+            tr.innerHTML = rowHtml;
+            tbody.appendChild(tr);
+        });
+
+        document.getElementById('inKind').value = sanitizeNumber(data.inKind);
+
+        let colCount = data.headers.length;
+        let leftSpan = Math.max(1, colCount - 3);
+        let footerLabels = document.querySelectorAll('.footer-label');
+        footerLabels.forEach(label => label.setAttribute('colspan', leftSpan));
+
+        calculateTotals();
+
+    } catch (e) {
+        console.error("Error loading stationary data:", e);
+        calculateTotals();
+    }
+}
+</script>
+{% endblock %}

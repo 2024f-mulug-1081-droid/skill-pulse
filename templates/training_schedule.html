@@ -1,0 +1,404 @@
+{% extends "base.html" %}
+
+{% block title %}Training Schedule{% endblock %}
+
+{% block content %}
+<style>
+    .schedule-container {
+        background-color: #ffffff;
+        padding: 20px;
+        border-radius: 4px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Form & Sheet Grid Styling */
+    .table-sheet {
+        border: 2px solid #000000 !important;
+        width: 100%;
+        margin-bottom: 0;
+    }
+
+    .table-sheet th, 
+    .table-sheet td {
+        border: 1px solid #000000 !important;
+        vertical-align: middle;
+        padding: 4px 6px;
+    }
+
+    .bg-sheet-header {
+        background-color: #b4c6e7 !important;
+        color: #000000;
+        font-weight: bold;
+    }
+
+    .schedule-break-row td {
+        background-color: #b4c6e7 !important;
+        font-weight: bold;
+    }
+
+    .metadata-label {
+        font-weight: 500;
+        width: 22%;
+        background-color: #ffffff;
+    }
+
+    .day-header {
+        font-size: 1rem;
+        font-weight: bold;
+        padding: 8px;
+        border: 2px solid #000000;
+        border-bottom: none;
+        background-color: #ffffff;
+    }
+
+    .sheet-input {
+        border: none;
+        background: transparent;
+        width: 100%;
+        outline: none;
+        box-shadow: none;
+        padding: 2px 4px;
+    }
+
+    .sheet-input:focus {
+        background-color: #e8f0fe;
+    }
+
+    .shortcut-legend {
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        padding: 6px 12px;
+        font-size: 0.85rem;
+    }
+</style>
+
+<div class="container-fluid schedule-container my-3">
+
+    <!-- Top Action Toolbar & Shortcuts Bar -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="shortcut-legend rounded">
+            <i class="bi bi-keyboard me-2 text-primary"></i>
+            <strong>Shortcuts:</strong> 
+            <kbd>Shift</kbd> + <kbd>Delete</kbd> (Delete Row) &nbsp;|&nbsp; 
+            <kbd>Alt</kbd> + <kbd>Delete</kbd> (Delete Column)
+        </div>
+
+        <div class="gap-2 d-flex">
+            <button type="button" class="btn btn-outline-primary btn-sm" onclick="addNewRow()">
+                <i class="bi bi-plus-lg me-1"></i> Add Row
+            </button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="addNewColumn()">
+                <i class="bi bi-layout-three-columns me-1"></i> Add Column
+            </button>
+            <button type="button" class="btn btn-dark btn-sm" onclick="window.print()">
+                <i class="bi bi-printer me-1"></i> Print
+            </button>
+        </div>
+    </div>
+
+    <form id="scheduleForm" method="POST" action="{{ url_for('save_schedule') }}">
+        <input type="hidden" name="action" id="form_action" value="save">
+        <input type="hidden" name="delete_id" id="delete_id" value="">
+
+        <!-- ================= TOP METADATA SECTION ================= -->
+        <table class="table table-sheet mb-4">
+            <tbody>
+                <tr>
+                    <td class="metadata-label">Name of Programme</td>
+                    <td colspan="3">
+                        <input type="text" name="programme_name" class="sheet-input" value="{{ metadata.programme_name if metadata else '' }}">
+                    </td>
+                </tr>
+                <tr>
+                    <td class="metadata-label">Name of Training</td>
+                    <td colspan="3">
+                        <input type="text" name="training_name" class="sheet-input" value="{{ metadata.training_name if metadata else '' }}">
+                    </td>
+                </tr>
+                <tr>
+                    <td class="metadata-label">Training Dates</td>
+                    <td style="width: 30%;">
+                        <input type="text" name="training_dates" class="sheet-input" value="{{ metadata.training_dates if metadata else '' }}">
+                    </td>
+                    <td style="width: 18%;"></td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td class="metadata-label">Participants (Who)</td>
+                    <td colspan="3">
+                        <input type="text" name="participants_who" class="sheet-input" value="{{ metadata.participants_who if metadata else '' }}">
+                    </td>
+                </tr>
+                <tr>
+                    <td class="metadata-label">Participants(Nos.)</td>
+                    <td>
+                        <input type="text" name="participants_nos" class="sheet-input" value="{{ metadata.participants_nos if metadata else '' }}">
+                    </td>
+                    <td></td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td class="metadata-label">Concerned Manager</td>
+                    <td colspan="2">
+                        <input type="text" name="concerned_manager" class="sheet-input" value="{{ metadata.concerned_manager if metadata else '' }}">
+                    </td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td class="metadata-label">Training Coordinator</td>
+                    <td colspan="2">
+                        <input type="text" name="training_coordinator" class="sheet-input" value="{{ metadata.training_coordinator if metadata else '' }}">
+                    </td>
+                    <td></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- ================= DAY BANNER ================= -->
+        <div class="day-header">
+            Day One (Tuesday, 29 January 2019)
+        </div>
+
+        <!-- ================= MAIN SCHEDULE TABLE ================= -->
+<table class="table table-sheet" id="scheduleTable">
+    <thead>
+        <tr class="bg-sheet-header text-center" id="tableHeaderRow">
+            <th style="width: 8%;">Sr. #</th>
+            <th style="width: 42%;">Topic</th>
+            <th style="width: 26%;">Facilitator</th>
+            <th style="width: 12%;">From</th>
+            <th style="width: 12%;">To</th>
+        </tr>
+    </thead>
+<tbody>
+    <!-- 1. TEA BREAK -->
+    <tr class="schedule-break-row">
+        <td></td>
+        <td class="text-center fw-bold">Tea Break</td>
+        <td></td>
+        <td><input type="text" name="time_from" class="sheet-input text-center"></td>
+        <td><input type="text" name="time_to" class="sheet-input text-center"></td>
+    </tr>
+    <!-- Empty Row 1 (Now AFTER Tea Break) -->
+    <tr>
+        <td class="text-center fw-bold"><span class="sr-number">1</span></td>
+        <td><input type="text" name="topic" class="sheet-input"></td>
+        <td><input type="text" name="facilitator" class="sheet-input"></td>
+        <td><input type="text" name="time_from" class="sheet-input text-center"></td>
+        <td><input type="text" name="time_to" class="sheet-input text-center"></td>
+    </tr>
+
+    <!-- 2. PRAYER / LUNCH BREAK -->
+    <tr class="schedule-break-row">
+        <td></td>
+        <td class="text-center fw-bold">Prayer /Lunch Break</td>
+        <td></td>
+        <td><input type="text" name="time_from" class="sheet-input text-center"></td>
+        <td><input type="text" name="time_to" class="sheet-input text-center"></td>
+    </tr>
+    <!-- Empty Row 2 -->
+    <tr>
+        <td class="text-center fw-bold"><span class="sr-number">2</span></td>
+        <td><input type="text" name="topic" class="sheet-input"></td>
+        <td><input type="text" name="facilitator" class="sheet-input"></td>
+        <td><input type="text" name="time_from" class="sheet-input text-center"></td>
+        <td><input type="text" name="time_to" class="sheet-input text-center"></td>
+    </tr>
+
+    <!-- 3. PRAYER / TEA BREAK -->
+    <tr class="schedule-break-row">
+        <td></td>
+        <td class="text-center fw-bold">Prayer / Tea Break</td>
+        <td></td>
+        <td><input type="text" name="time_from" class="sheet-input text-center"></td>
+        <td><input type="text" name="time_to" class="sheet-input text-center"></td>
+    </tr>
+    <!-- Empty Row 3 -->
+    <tr>
+        <td class="text-center fw-bold"><span class="sr-number">3</span></td>
+        <td><input type="text" name="topic" class="sheet-input"></td>
+        <td><input type="text" name="facilitator" class="sheet-input"></td>
+        <td><input type="text" name="time_from" class="sheet-input text-center"></td>
+        <td><input type="text" name="time_to" class="sheet-input text-center"></td>
+    </tr>
+
+    <!-- 4. PRAYER / TEA BREAK -->
+    <tr class="schedule-break-row">
+        <td></td>
+        <td class="text-center fw-bold">Prayer / Tea Break</td>
+        <td></td>
+        <td><input type="text" name="time_from" class="sheet-input text-center"></td>
+        <td><input type="text" name="time_to" class="sheet-input text-center"></td>
+    </tr>
+    <!-- Empty Row 4 -->
+    <tr>
+        <td class="text-center fw-bold"><span class="sr-number">4</span></td>
+        <td><input type="text" name="topic" class="sheet-input"></td>
+        <td><input type="text" name="facilitator" class="sheet-input"></td>
+        <td><input type="text" name="time_from" class="sheet-input text-center"></td>
+        <td><input type="text" name="time_to" class="sheet-input text-center"></td>
+    </tr>
+
+    <!-- 5. END OF DAY -->
+    <tr class="schedule-break-row">
+        <td></td>
+        <td class="text-center fw-bold">End of Day</td>
+        <td></td>
+        <td><input type="text" name="time_from" class="sheet-input text-center"></td>
+        <td><input type="text" name="time_to" class="sheet-input text-center"></td>
+    </tr>
+</tbody>
+    
+      
+</table>
+        <!-- ================= BOTTOM FOOTER NOTE ================= -->
+        <div class="mt-2 text-dark" style="font-size: 0.95rem;">
+            <strong>Note:</strong> <em>Training may exceed more than 2 to 3 days. Incase training exceeds one day same form is copied</em>
+        </div>
+    </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function updateSerialNumbers() {
+    let index = 1;
+    document.querySelectorAll('#scheduleTable tbody tr').forEach(tr => {
+        if (!tr.classList.contains('schedule-break-row')) {
+            const span = tr.querySelector('.sr-number');
+            if (span) {
+                span.textContent = index;
+                index++;
+            }
+        }
+    });
+}
+
+function updateBreakRowColspans() {
+    const colCount = document.querySelectorAll('#tableHeaderRow th').length;
+    
+    // Full width break rows
+    document.querySelectorAll('.schedule-break-row.break-full').forEach(tr => {
+        const cell = tr.querySelector('.break-full-cell');
+        if (cell) cell.setAttribute('colspan', colCount);
+    });
+
+    // Split break rows
+    document.querySelectorAll('.schedule-break-row.break-split').forEach(tr => {
+        const labelCell = tr.querySelector('.break-label-cell');
+        if (labelCell) labelCell.setAttribute('colspan', Math.max(1, colCount - 2));
+    });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    updateSerialNumbers();
+    updateBreakRowColspans();
+});
+
+/* Inserts row after currently selected element */
+function addNewRow() {
+    const tbody = document.querySelector('#scheduleTable tbody');
+    const activeElement = document.activeElement;
+    let targetRow = activeElement ? activeElement.closest('tr') : null;
+
+    const newId = 'new_' + Date.now();
+    const tr = document.createElement('tr');
+    tr.setAttribute('data-row-id', newId);
+
+    const colCount = document.querySelectorAll('#tableHeaderRow th').length;
+    
+    let tdsHTML = `
+        <td class="text-center fw-bold">
+            <span class="sr-number"></span>
+            <input type="hidden" name="row_id" value="${newId}">
+            <input type="hidden" name="is_break" value="0">
+        </td>
+        <td><input type="text" name="topic" class="sheet-input schedule-input"></td>
+        <td><input type="text" name="facilitator" class="sheet-input schedule-input"></td>
+        <td><input type="text" name="time_from" class="sheet-input schedule-input text-center"></td>
+        <td><input type="text" name="time_to" class="sheet-input schedule-input text-center"></td>
+    `;
+
+    for (let i = 5; i < colCount; i++) {
+        tdsHTML += `<td><input type="text" name="extra_col[]" class="sheet-input schedule-input"></td>`;
+    }
+
+    tr.innerHTML = tdsHTML;
+
+    if (targetRow && targetRow.parentNode === tbody) {
+        targetRow.parentNode.insertBefore(tr, targetRow.nextSibling);
+    } else {
+        tbody.appendChild(tr);
+    }
+
+    updateSerialNumbers();
+    const firstInput = tr.querySelector('input[type="text"]');
+    if (firstInput) firstInput.focus();
+}
+
+/* Inserts a new Column */
+function addNewColumn() {
+    const colName = prompt("Enter new column name:", "Remarks");
+    if (!colName) return;
+
+    // Header
+    const headerRow = document.getElementById('tableHeaderRow');
+    const th = document.createElement('th');
+    th.textContent = colName;
+    headerRow.appendChild(th);
+
+    // Add cell to each normal row
+    document.querySelectorAll('#scheduleTable tbody tr').forEach(tr => {
+        if (!tr.classList.contains('schedule-break-row')) {
+            const td = document.createElement('td');
+            td.innerHTML = `<input type="text" name="extra_col[]" class="sheet-input schedule-input text-center">`;
+            tr.appendChild(td);
+        }
+    });
+
+    updateBreakRowColspans();
+}
+
+/* Shortcuts: Shift + Delete (Delete Row) | Alt + Delete (Delete Column) */
+document.addEventListener('keydown', function(event) {
+    const activeElement = document.activeElement;
+    if (activeElement && activeElement.classList.contains('sheet-input')) {
+        const cell = activeElement.closest('td');
+        const row = activeElement.closest('tr');
+
+        // Shift + Delete: Delete Row
+        if (event.shiftKey && event.key === 'Delete') {
+            event.preventDefault();
+            if (row && confirm('Delete selected row?')) {
+                row.remove();
+                updateSerialNumbers();
+            }
+        }
+
+        // Alt + Delete: Delete Column
+        if (event.altKey && event.key === 'Delete') {
+            event.preventDefault();
+            if (cell && row && !row.classList.contains('schedule-break-row')) {
+                const colIndex = cell.cellIndex;
+                if (colIndex === 0) {
+                    alert("Serial number column cannot be deleted.");
+                    return;
+                }
+                if (confirm('Delete selected column?')) {
+                    const ths = document.querySelectorAll('#tableHeaderRow th');
+                    if (ths[colIndex]) ths[colIndex].remove();
+
+                    document.querySelectorAll('#scheduleTable tbody tr').forEach(r => {
+                        if (!r.classList.contains('schedule-break-row')) {
+                            if (r.cells[colIndex]) r.cells[colIndex].remove();
+                        }
+                    });
+
+                    updateBreakRowColspans();
+                }
+            }
+        }
+    }
+});
+</script>
+{% endblock %}

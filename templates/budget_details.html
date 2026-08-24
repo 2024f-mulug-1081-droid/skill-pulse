@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+
+{% block title %}Training Budget Details{% endblock %}
+
+{% block content %}
+<!-- Full-width container with zero padding -->
+<div class="container-fluid p-0 m-0 w-100">
+
+  <!-- Top Control Bar (Hidden during print) -->
+  <div class="d-flex justify-content-between align-items-center p-2 bg-white border-bottom d-print-none">
+    <small class="text-muted fw-bold ps-2">
+      <i class="bi bi-info-circle me-1"></i> Shortcuts: 
+      <kbd>Shift</kbd> + <kbd>Delete</kbd> (Delete Row) &nbsp;|&nbsp; 
+      <kbd>Alt</kbd> + <kbd>Delete</kbd> (Delete Column)
+    </small>
+    <div class="d-flex gap-2">
+      <button onclick="addNewRow()" class="btn btn-sm btn-outline-primary fw-bold shadow-sm">
+        <i class="bi bi-plus-lg me-1"></i> Add Row
+      </button>
+      <button onclick="addNewColumn()" class="btn btn-sm btn-outline-primary fw-bold shadow-sm">
+        <i class="bi bi-plus-lg me-1"></i> Add Column
+      </button>
+      <button type="button" class="btn btn-sm btn-warning" onclick="window.print()">
+        Print Section
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="w-100 p-0 m-0" style="background: #ffffff;">
+
+    <!-- Banner Header -->
+    <div class="text-center text-white fw-bold py-2 w-100" style="background-color: #1a4d7c; font-size: 1.25rem; letter-spacing: 0.5px;">
+      TRAINING BUDGET DETAILS
+    </div>
+
+    <!-- Details Table (Full Screen & Editable) -->
+    <div class="table-responsive w-100 m-0 p-0">
+      <table class="table table-bordered mb-0 align-middle w-100" id="detailsTable" style="border-color: #b0c4de;">
+        <thead>
+          <tr class="text-white text-center align-middle" style="background-color: #337ab7; font-size: 0.95rem;">
+            <th style="width: 30%; outline: none;" class="py-2" contenteditable="true">Particular</th>
+            <th style="width: 40%; outline: none;" class="py-2" contenteditable="true">Value</th>
+            <th style="width: 30%; outline: none;" class="py-2" contenteditable="true">Remarks</th>
+          </tr>
+        </thead>
+        <tbody style="font-size: 0.92rem;">
+          <tr>
+            <td class="fw-bold ps-3" contenteditable="true" style="outline: none;">Training Name</td>
+            <td class="text-center fw-bold text-primary" contenteditable="true" style="outline: none; color: #0000cc !important;" id="detail_training_name">{{ details.get('training_name', 'ABC') if details else 'ABC' }}</td>
+            <td contenteditable="true" style="outline: none;">{{ details.get('training_name_remarks', '') if details else '' }}</td>
+          </tr>
+          <tr>
+            <td class="fw-bold ps-3" contenteditable="true" style="outline: none;">Venue / City</td>
+            <td class="text-center fw-bold text-primary" contenteditable="true" style="outline: none; color: #0000cc !important;" id="detail_venue">{{ details.get('venue', 'Lahore') if details else 'Lahore' }}</td>
+            <td contenteditable="true" style="outline: none;">{{ details.get('venue_remarks', '') if details else '' }}</td>
+          </tr>
+          <tr>
+            <td class="fw-bold ps-3" contenteditable="true" style="outline: none;">Start Date</td>
+            <td class="text-center fw-bold text-primary" contenteditable="true" style="outline: none; color: #0000cc !important;" id="detail_start_date">{{ details.get('start_date', 'July 24, 2026') if details else 'July 24, 2026' }}</td>
+            <td contenteditable="true" style="outline: none;">{{ details.get('start_date_remarks', '') if details else '' }}</td>
+          </tr>
+          <tr>
+            <td class="fw-bold ps-3" contenteditable="true" style="outline: none;">End Date</td>
+            <td class="text-center fw-bold text-primary" contenteditable="true" style="outline: none; color: #0000cc !important;" id="detail_end_date">{{ details.get('end_date', 'July 25, 2026') if details else 'July 25, 2026' }}</td>
+            <td contenteditable="true" style="outline: none;">{{ details.get('end_date_remarks', '') if details else '' }}</td>
+          </tr>
+          <tr>
+            <td class="fw-bold ps-3" contenteditable="true" style="outline: none;">No. of Days</td>
+            <td class="text-center fw-bold text-primary" contenteditable="true" style="outline: none; color: #0000cc !important;" id="detail_days">{{ details.get('days', '2') if details else '2' }}</td>
+            <td contenteditable="true" style="outline: none;">{{ details.get('days_remarks', '') if details else '' }}</td>
+          </tr>
+          <tr>
+            <td class="fw-bold ps-3" contenteditable="true" style="outline: none;">No. of Participants</td>
+            <td class="text-center fw-bold text-primary" contenteditable="true" style="outline: none; color: #0000cc !important;" id="detail_participants">{{ details.get('participants', '80') if details else '80' }}</td>
+            <td contenteditable="true" style="outline: none;">{{ details.get('participants_remarks', '') if details else '' }}</td>
+          </tr>
+          <tr>
+            <td class="fw-bold ps-3" contenteditable="true" style="outline: none;">Participants Accommodation</td>
+            <td class="text-center fw-bold text-primary" contenteditable="true" style="outline: none; color: #0000cc !important;" id="detail_accommodation_count">{{ details.get('accommodation_count', '50') if details else '50' }}</td>
+            <td contenteditable="true" style="outline: none;">{{ details.get('accommodation_remarks', '') if details else '' }}</td>
+          </tr>
+          <tr>
+            <td class="fw-bold ps-3" contenteditable="true" style="outline: none;">Hall Arrangement</td>
+            <td class="text-center" contenteditable="true" style="outline: none;" id="detail_hall">{{ details.get('hall', 'U-Shaped') if details else 'U-Shaped' }}</td>
+            <td contenteditable="true" style="outline: none;">{{ details.get('hall_remarks', '') if details else '' }}</td>
+          </tr>
+          <tr>
+            <td class="fw-bold ps-3" contenteditable="true" style="outline: none;">Multimedia Projector & Screen</td>
+            <td class="text-center" contenteditable="true" style="outline: none;" id="detail_projector">{{ details.get('projector', 'Yes') if details else 'Yes' }}</td>
+            <td contenteditable="true" style="outline: none;">{{ details.get('projector_remarks', '') if details else '' }}</td>
+          </tr>
+          <tr>
+            <td class="fw-bold ps-3" contenteditable="true" style="outline: none;">Laser Pointer</td>
+            <td class="text-center" contenteditable="true" style="outline: none;" id="detail_pointer">{{ details.get('pointer', 'No') if details else 'No' }}</td>
+            <td contenteditable="true" style="outline: none;">{{ details.get('pointer_remarks', '') if details else '' }}</td>
+          </tr>
+          <tr>
+            <td class="fw-bold ps-3" contenteditable="true" style="outline: none;">White Board</td>
+            <td class="text-center" contenteditable="true" style="outline: none;" id="detail_whiteboard">{{ details.get('whiteboard', 'Yes') if details else 'Yes' }}</td>
+            <td contenteditable="true" style="outline: none;">{{ details.get('whiteboard_remarks', '') if details else '' }}</td>
+          </tr>
+          <tr>
+            <td class="fw-bold ps-3" contenteditable="true" style="outline: none;">Reliable Internet / Wi-Fi Conn.</td>
+            <td class="text-center" contenteditable="true" style="outline: none;" id="detail_wifi">{{ details.get('wifi', 'Yes') if details else 'Yes' }}</td>
+            <td contenteditable="true" style="outline: none;">{{ details.get('wifi_remarks', '') if details else '' }}</td>
+          </tr>
+          <tr>
+            <td class="fw-bold ps-3" contenteditable="true" style="outline: none;">Online Participation</td>
+            <td class="text-center" contenteditable="true" style="outline: none;" id="detail_online">{{ details.get('online', 'No') if details else 'No' }}</td>
+            <td contenteditable="true" style="outline: none;">{{ details.get('online_remarks', '') if details else '' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    loadTableData();
+
+    // Attach real-time auto-save listener on table edit
+    document.getElementById('detailsTable').addEventListener('input', function() {
+        saveTableData();
+        syncWithGlobalSummary();
+    });
+});
+
+// Keydown Handler for Row/Column Deletion Shortcuts
+document.getElementById('detailsTable').addEventListener('keydown', function(e) {
+  const isDeleteKey = (e.key === 'Delete' || e.key === 'Backspace');
+  const cell = e.target;
+  
+  if (!isDeleteKey || (cell.tagName !== 'TD' && cell.tagName !== 'TH')) return;
+
+  const table = document.getElementById('detailsTable');
+
+  // 1. SHIFT + DELETE -> Delete entire ROW
+  if (e.shiftKey) {
+    const row = cell.closest('tr');
+    const tbody = table.querySelector('tbody');
+    
+    if (row && tbody.rows.length > 1) {
+      e.preventDefault();
+      row.remove();
+      saveTableData();
+      syncWithGlobalSummary();
+    }
+  } 
+  
+  // 2. ALT + DELETE -> Delete entire COLUMN
+  else if (e.altKey) {
+    const colIndex = cell.cellIndex;
+    const headerRow = table.querySelector('thead tr');
+    
+    if (headerRow.children.length > 1) {
+      e.preventDefault();
+      headerRow.children[colIndex].remove();
+      const rows = table.querySelectorAll('tbody tr');
+      rows.forEach(r => r.children[colIndex].remove());
+      saveTableData();
+      syncWithGlobalSummary();
+    }
+  }
+});
+
+function addNewRow() {
+  const table = document.getElementById('detailsTable');
+  const tbody = table.querySelector('tbody');
+  const colCount = table.querySelector('thead tr').children.length;
+
+  const newRow = document.createElement('tr');
+  
+  for (let i = 0; i < colCount; i++) {
+    const newCell = document.createElement('td');
+    newCell.contentEditable = "true";
+    newCell.style.outline = "none";
+    if (i === 0) {
+      newCell.className = "fw-bold ps-3";
+      newCell.innerText = "New Particular";
+    } else {
+      newCell.className = "text-center";
+      newCell.innerText = "-";
+    }
+    newRow.appendChild(newCell);
+  }
+
+  tbody.appendChild(newRow);
+  saveTableData();
+  syncWithGlobalSummary();
+}
+
+function addNewColumn() {
+  const table = document.getElementById('detailsTable');
+  const headerRow = table.querySelector('thead tr');
+  const bodyRows = table.querySelectorAll('tbody tr');
+
+  const newTh = document.createElement('th');
+  newTh.className = "py-2 text-center";
+  newTh.contentEditable = "true";
+  newTh.style.outline = "none";
+  newTh.innerText = "New Column";
+  headerRow.appendChild(newTh);
+
+  bodyRows.forEach(row => {
+    const newTd = document.createElement('td');
+    newTd.contentEditable = "true";
+    newTd.style.outline = "none";
+    newTd.className = "text-center";
+    newTd.innerText = "-";
+    row.appendChild(newTd);
+  });
+
+  saveTableData();
+  syncWithGlobalSummary();
+}
+
+function getSafeText(id, defaultVal) {
+    let el = document.getElementById(id);
+    return el ? el.innerText.trim() : defaultVal;
+}
+
+// Sync metadata to Local Storage for Summary Header & Footer linkage
+function syncWithGlobalSummary() {
+    const detailsMeta = {
+        training_name: getSafeText('detail_training_name', 'ABC'),
+        venue: getSafeText('detail_venue', 'Lahore'),
+        start_date: getSafeText('detail_start_date', 'July 24, 2026'),
+        end_date: getSafeText('detail_end_date', 'July 25, 2026'),
+        days: getSafeText('detail_days', '2'),
+        participants: getSafeText('detail_participants', '80'),
+        accommodation_count: getSafeText('detail_accommodation_count', '50'),
+        hall: getSafeText('detail_hall', 'U-Shaped'),
+        projector: getSafeText('detail_projector', 'Yes'),
+        pointer: getSafeText('detail_pointer', 'No'),
+        whiteboard: getSafeText('detail_whiteboard', 'Yes'),
+        wifi: getSafeText('detail_wifi', 'Yes'),
+        online: getSafeText('detail_online', 'No')
+    };
+
+    localStorage.setItem('trainingDetailsMeta', JSON.stringify(detailsMeta));
+}
+
+function saveTableData() {
+    const tableHtml = document.getElementById('detailsTable').innerHTML;
+    localStorage.setItem('trainingDetailsTableHtml', tableHtml);
+}
+
+function loadTableData() {
+    const savedHtml = localStorage.getItem('trainingDetailsTableHtml');
+    if (savedHtml) {
+        document.getElementById('detailsTable').innerHTML = savedHtml;
+    }
+    syncWithGlobalSummary();
+}
+</script>
+{% endblock %}

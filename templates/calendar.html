@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+
+{% block title %}Training Calendar{% endblock %}
+
+{% block content %}
+<style>
+    /* Full Page Layout Adjustments - Remove Left Space */
+    .container, .container-fluid, .content-wrapper {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin-left: 0 !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+
+    /* Excel Grid Table Styles */
+    .excel-table-container {
+        overflow-x: auto;
+        white-space: nowrap;
+        background-color: #ffffff;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        width: 100%;
+        box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    }
+
+    .excel-table {
+        border-collapse: separate;
+        border-spacing: 0;
+        margin-bottom: 0;
+        width: 100%;
+        min-width: 100%;
+    }
+
+    /* Header Styling */
+    .excel-table th {
+        background-color: #198754 !important;
+        color: #ffffff !important;
+        text-align: center;
+        vertical-align: middle;
+        font-weight: 600;
+        font-size: 0.95rem;
+        padding: 12px 14px;
+        border: 1px solid #146c43 !important;
+    }
+
+    /* Cell Container Box (Card-like appearance) */
+    .excel-table td {
+        padding: 6px !important;
+        border: 1px solid #dee2e6 !important;
+        vertical-align: top;
+        background-color: #fcfcfc;
+    }
+
+    /* Multi-line Auto-Expanding Textarea Box */
+    .excel-cell-input {
+        width: 100%;
+        min-height: 48px;
+        border: 1px solid #ced4da;
+        border-radius: 6px;
+        outline: none;
+        background-color: #ffffff;
+        padding: 8px 10px;
+        font-size: 0.88rem;
+        color: #212529;
+        resize: none; /* Removes the 2 mini resize lines from the bottom right corner */
+        overflow-y: hidden; /* Auto expands vertically */
+        display: block;
+        box-sizing: border-box;
+        white-space: pre-wrap;
+        word-break: break-word;
+        transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    }
+
+    .excel-cell-input:focus {
+        background-color: #ffffff !important;
+        border-color: #198754;
+        box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.25) !important;
+    }
+
+    /* Adjusted Column Widths */
+    .col-sr { width: 70px; min-width: 70px; text-align: center; }
+    .col-dept { width: 180px; min-width: 180px; }
+    .col-month { width: 160px; min-width: 160px; }
+    .col-total { width: 120px; min-width: 120px; }
+</style>
+
+<div class="container-fluid px-0">
+
+    <!-- Top Title Section -->
+    <div class="d-flex justify-content-between align-items-center mb-3 px-3">
+        <h2 class="text-success mb-0">
+            <i class="bi bi-calendar3"></i>
+            Training Calendar
+        </h2>
+    </div>
+
+    <!-- Main Card container -->
+    <div class="card shadow-sm border-0 rounded-0">
+        <div class="card-header bg-success text-white py-3">
+            <h5 class="mb-0 fw-bold"><i class="bi bi-table"></i> Annual Training Plan</h5>
+        </div>
+
+        <div class="card-body p-3">
+            <form action="{{ url_for('save_calendar') }}" method="POST" id="calendarForm">
+                <input type="hidden" name="delete_id" id="delete_id" value="">
+
+                <!-- Top Toolbar Buttons -->
+                <div class="d-flex justify-content-between mb-3 gap-2 flex-wrap">
+                    <!-- Left Side: + Row and + Column Buttons -->
+                    <div class="d-flex gap-2">
+                        <!-- Add Row (+) Button -->
+                        <button type="submit" name="action" value="add_row" class="btn btn-success btn-sm">
+                            <i class="bi bi-plus-lg"></i> + Row
+                        </button>
+                        
+                        <!-- Add Column (+) Button -->
+                        <button type="submit" name="action" value="add_column" class="btn btn-outline-success btn-sm">
+                            <i class="bi bi-plus-circle"></i> + Column
+                        </button>
+                    </div>
+
+                    <!-- Right Side: Update All / Save Button -->
+                    <div>
+                        <button type="submit" name="action" value="update" class="btn btn-success btn-sm px-3">
+                            <i class="bi bi-check-circle-fill"></i> Update All
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Excel Grid Container -->
+                <div class="excel-table-container">
+                    <table class="excel-table align-middle">
+                        <thead>
+                            <tr>
+                                <th class="col-sr">Sr #</th>
+                                <th class="col-dept">Department</th>
+                                
+                                <!-- Dynamic Month Headers -->
+                                {% for col in custom_columns %}
+                                <th class="col-month">
+                                    <input type="text" name="col_header_{{ col.id }}" value="{{ col.header_name }}" class="text-center text-white bg-transparent border-0 fw-bold w-100 p-0" style="outline: none;">
+                                </th>
+                                {% endfor %}
+
+                                <th class="col-total">Total</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for row in rows %}
+                            <tr class="task-row" data-id="{{ row.id }}">
+                                <!-- Sr # -->
+                                <td class="col-sr">
+                                    <textarea name="sr_no_{{ row.id }}" class="excel-cell-input text-center fw-bold auto-expand" rows="1">{{ row.sr_no }}</textarea>
+                                </td>
+
+                                <!-- Department -->
+                                <td class="col-dept">
+                                    <textarea name="department_{{ row.id }}" class="excel-cell-input auto-expand" placeholder="Department name" rows="1">{{ row.department }}</textarea>
+                                </td>
+
+                                <!-- Dynamic Month Cell Inputs -->
+                                {% for col in custom_columns %}
+                                <td class="col-month">
+                                    <textarea name="cell_{{ row.id }}_{{ col.id }}" class="excel-cell-input text-center auto-expand" rows="1">{{ row_data[row.id][col.id] if row.id in row_data and col.id in row_data[row.id] else '' }}</textarea>
+                                </td>
+                                {% endfor %}
+
+                                <!-- Total -->
+                                <td class="col-total">
+                                    <textarea name="total_{{ row.id }}" class="excel-cell-input text-center fw-bold auto-expand" rows="1">{{ row.total }}</textarea>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Signature Section -->
+                <div class="row mt-4 pt-3 border-top text-center">
+                    <div class="col-md-3">
+                        <div class="border-top pt-2 fw-bold text-secondary">Prepared By</div>
+                        <input type="text" name="prepared_by" value="{{ signatures.prepared_by }}" class="form-control text-center mt-2" placeholder="Name">
+                    </div>
+                    <div class="col-md-3">
+                        <div class="border-top pt-2 fw-bold text-secondary">Checked By</div>
+                        <input type="text" name="checked_by" value="{{ signatures.checked_by }}" class="form-control text-center mt-2" placeholder="Name">
+                    </div>
+                    <div class="col-md-3">
+                        <div class="border-top pt-2 fw-bold text-secondary">Recommended By</div>
+                        <input type="text" name="recommended_by" value="{{ signatures.recommended_by }}" class="form-control text-center mt-2" placeholder="Name">
+                    </div>
+                    <div class="col-md-3">
+                        <div class="border-top pt-2 fw-bold text-secondary">Approved By</div>
+                        <input type="text" name="approved_by" value="{{ signatures.approved_by }}" class="form-control text-center mt-2" placeholder="Name">
+                    </div>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Auto-expanding Textarea & Row Selection Script -->
+<script>
+// Row Selection logic
+document.querySelectorAll(".task-row").forEach(row => {
+    row.onclick = function() {
+        document.querySelectorAll(".task-row").forEach(r => {
+            r.classList.remove("table-primary");
+        });
+        this.classList.add("table-primary");
+        document.getElementById("delete_id").value = this.dataset.id;
+    }
+});
+
+// Auto-expand Textareas based on content length
+function autoExpandTextarea(element) {
+    element.style.height = 'auto';
+    element.style.height = (element.scrollHeight + 2) + 'px';
+}
+
+document.querySelectorAll('.auto-expand').forEach(textarea => {
+    // Expand initially if pre-filled with text
+    autoExpandTextarea(textarea);
+    
+    // Expand on input typing
+    textarea.addEventListener('input', function() {
+        autoExpandTextarea(this);
+    });
+});
+</script>
+{% endblock %}

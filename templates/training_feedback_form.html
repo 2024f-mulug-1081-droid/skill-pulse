@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Training Feedback Form{% endblock %}
+
+{% block content %}
+<style>
+    .auto-expand-box {
+        width: 100%;
+        min-height: 80px;
+        height: auto;
+        resize: none;
+        overflow-y: hidden;
+        border: 1px solid #ced4da;
+        border-radius: 8px;
+        padding: 10px;
+        font-size: 0.9rem;
+    }
+    .auto-expand-box:focus {
+        border-color: #198754;
+        box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.25);
+    }
+</style>
+
+<div class="container py-3">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-success fw-bold mb-0">
+            <i class="bi bi-chat-square-heart-fill me-2"></i>Training Feedback Form
+        </h2>
+        <div>
+            <!-- FIX 1: Corrected endpoint to 'feedback_responses' -->
+            <a href="{{ url_for('feedback_responses') }}" class="btn btn-outline-success me-2">
+                <i class="bi bi-bar-chart-line-fill me-1"></i> View Responses
+            </a>
+            <a href="/" class="btn btn-success">
+                <i class="bi bi-house-fill me-1"></i> Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Header Summary Card -->
+    {% if training_info %}
+    <div class="card shadow-sm border-0 rounded-3 mb-4">
+        <div class="card-header bg-success text-white py-3">
+            <h5 class="mb-0 fw-bold">{{ training_info.programme_name }} - {{ training_info.training_name }}</h5>
+        </div>
+        <div class="card-body bg-light">
+            <p class="mb-0"><strong>Dates:</strong> {{ training_info.training_dates }} | <strong>Venue:</strong> {{ training_info.venue }}</p>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Form -->
+    <div class="card shadow-sm border-0 rounded-3">
+        <div class="card-body p-4">
+            <form method="POST" action="{{ url_for('training_feedback') }}">
+                
+                <!-- Participant Info -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Participant Name (Optional)</label>
+                        <input type="text" name="participant_name" class="form-control rounded-3" placeholder="Enter your name">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">Organization / Department</label>
+                        <input type="text" name="organization" class="form-control rounded-3" placeholder="Enter department or organization">
+                    </div>
+                </div>
+
+                <!-- Rating Criteria -->
+                <h5 class="fw-bold text-success border-bottom pb-2 mb-3">Evaluation Criteria</h5>
+                
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">1. Course Content & Topics</label>
+                        <select name="content_rating" class="form-select rounded-3" required>
+                            <option value="" selected disabled>Choose rating...</option>
+                            <option value="5">5 - Excellent</option>
+                            <option value="4">4 - Good</option>
+                            <option value="3">3 - Average</option>
+                            <option value="2">2 - Poor</option>
+                            <option value="1">1 - Very Poor</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">2. Trainer & Facilitation</label>
+                        <select name="trainer_rating" class="form-select rounded-3" required>
+                            <option value="" selected disabled>Choose rating...</option>
+                            <option value="5">5 - Excellent</option>
+                            <option value="4">4 - Good</option>
+                            <option value="3">3 - Average</option>
+                            <option value="2">2 - Poor</option>
+                            <option value="1">1 - Very Poor</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-bold">3. Arrangements & Venue</label>
+                        <!-- FIX 2: Name attribute changed from 'organization_rating' to 'venue_rating' -->
+                        <select name="venue_rating" class="form-select rounded-3" required>
+                            <option value="" selected disabled>Choose rating...</option>
+                            <option value="5">5 - Excellent</option>
+                            <option value="4">4 - Good</option>
+                            <option value="3">3 - Average</option>
+                            <option value="2">2 - Poor</option>
+                            <option value="1">1 - Very Poor</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Comments -->
+                <div class="mb-4">
+                    <label class="form-label fw-bold">Key Learnings & Takeaways</label>
+                    <textarea name="key_learnings" class="form-control auto-expand-box" oninput="autoResize(this)" placeholder="What were the most useful parts of this session?"></textarea>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold">Suggestions for Improvement</label>
+                    <textarea name="suggestions" class="form-control auto-expand-box" oninput="autoResize(this)" placeholder="Share any recommendations or suggestions for future trainings..."></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-success fw-bold px-5 py-2">
+                    <i class="bi bi-send-fill me-1"></i> Submit Feedback
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+function autoResize(element) {
+    element.style.height = 'auto';
+    element.style.height = element.scrollHeight + 'px';
+}
+</script>
+{% endblock %}

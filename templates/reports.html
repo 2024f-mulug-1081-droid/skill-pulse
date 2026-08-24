@@ -1,0 +1,234 @@
+{% extends "base.html" %}
+
+{% block title %}Reports - Alkhidmat Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+
+    <!-- Header Section -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="text-success mb-0 fw-bold">
+            <i class="bi bi-bar-chart-fill me-2"></i>Training Reports
+        </h2>
+        <div>
+            <!-- Print Report Button -->
+            <button onclick="window.print()" class="btn btn-outline-success me-2">
+                <i class="bi bi-printer-fill me-1"></i> Print Report
+            </button>
+            <a href="{{ url_for('dashboard') }}" class="btn btn-success">
+                <i class="bi bi-house-fill me-1"></i> Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- KPI Statistics Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 text-center bg-light py-2">
+                <div class="card-body">
+                    <h6 class="text-muted fw-bold">Total Tasks</h6>
+                    <h2 class="text-primary fw-bold mb-0">{{ total|default(0) }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 text-center bg-light py-2">
+                <div class="card-body">
+                    <h6 class="text-muted fw-bold">Received</h6>
+                    <h2 class="text-success fw-bold mb-0">{{ received|default(0) }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 text-center bg-light py-2">
+                <div class="card-body">
+                    <h6 class="text-muted fw-bold">Pending</h6>
+                    <h2 class="text-warning fw-bold mb-0">{{ pending|default(0) }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card shadow-sm border-0 text-center bg-light py-2">
+                <div class="card-body">
+                    <h6 class="text-muted fw-bold">Not Required</h6>
+                    <h2 class="text-danger fw-bold mb-0">{{ not_required|default(0) }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Overall Progress Card -->
+    {% set current_progress = progress|default(0) %}
+    <div class="card shadow border-0 rounded-3 mb-4">
+        <div class="card-body p-4">
+            <h5 class="text-success fw-bold mb-3">
+                <i class="bi bi-speedometer2 me-2"></i>Overall Progress
+            </h5>
+            <div class="progress" style="height: 25px;">
+                <div class="progress-bar bg-success progress-bar-striped progress-bar-animated fs-6 fw-bold"
+                     role="progressbar"
+                     style="width: {{ current_progress }}%;"
+                     aria-valuenow="{{ current_progress }}"
+                     aria-valuemin="0"
+                     aria-valuemax="100">
+                    {{ current_progress }}%
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts & Comparison Section -->
+    <div class="row g-4 mb-4">
+        <!-- Pie Chart Card -->
+        <div class="col-lg-6">
+            <div class="card shadow border-0 rounded-3 h-100">
+                <div class="card-header bg-success text-white py-3">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-pie-chart-fill me-2"></i>Task Status Distribution</h5>
+                </div>
+                <div class="card-body p-4 d-flex flex-column justify-content-between">
+                    <div class="mb-3">
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <strong>Total Tasks</strong>
+                                <span class="badge bg-primary rounded-pill">{{ total|default(0) }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <strong>Received</strong>
+                                <span class="badge bg-success rounded-pill">{{ received|default(0) }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <strong>Pending</strong>
+                                <span class="badge bg-warning text-dark rounded-pill">{{ pending|default(0) }}</span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                <strong>Not Required</strong>
+                                <span class="badge bg-danger rounded-pill">{{ not_required|default(0) }}</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="chart-container" style="position: relative; height:250px;">
+                        <canvas id="pieChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bar Chart Card -->
+        <div class="col-lg-6">
+            <div class="card shadow border-0 rounded-3 h-100">
+                <div class="card-header bg-success text-white py-3">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-bar-chart-line-fill me-2"></i>Task Comparison</h5>
+                </div>
+                <div class="card-body p-4 d-flex flex-column justify-content-between">
+                    <div class="table-responsive mb-3">
+                        <table class="table table-bordered table-hover align-middle mb-0">
+                            <thead class="table-success text-center">
+                                <tr>
+                                    <th>Status</th>
+                                    <th>Tasks Count</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-center">
+                                <tr>
+                                    <td class="fw-semibold text-success">Received</td>
+                                    <td class="fw-bold">{{ received|default(0) }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold text-warning">Pending</td>
+                                    <td class="fw-bold">{{ pending|default(0) }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold text-danger">Not Required</td>
+                                    <td class="fw-bold">{{ not_required|default(0) }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="chart-container" style="position: relative; height:220px;">
+                        <canvas id="reportBarChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Chart.js CDN (Ensure CDN is present) -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    // Pie Chart
+    const pieCanvas = document.getElementById("pieChart");
+    if (pieCanvas) {
+        const pieCtx = pieCanvas.getContext("2d");
+        new Chart(pieCtx, {
+            type: 'pie',
+            data: {
+                labels: ['Received', 'Pending', 'Not Required'],
+                datasets: [{
+                    data: [
+                        {{ received|default(0) }},
+                        {{ pending|default(0) }},
+                        {{ not_required|default(0) }}
+                    ],
+                    backgroundColor: [
+                        '#198754',
+                        '#ffc107',
+                        '#dc3545'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+    }
+
+    // Bar Chart
+    const barCanvas = document.getElementById("reportBarChart");
+    if (barCanvas) {
+        const barCtx = barCanvas.getContext("2d");
+        new Chart(barCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Received', 'Pending', 'Not Required'],
+                datasets: [{
+                    label: 'Tasks',
+                    data: [
+                        {{ received|default(0) }},
+                        {{ pending|default(0) }},
+                        {{ not_required|default(0) }}
+                    ],
+                    backgroundColor: [
+                        '#198754',
+                        '#ffc107',
+                        '#dc3545'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

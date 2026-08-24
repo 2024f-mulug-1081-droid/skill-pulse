@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <h3 class="mb-4 text-primary fw-bold"><i class="fas fa-book-open me-2"></i>Training Material Budget</h3>
+
+    <form method="POST" action="{{ url_for('training_material') }}" id="materialForm">
+        <div class="table-responsive shadow-sm rounded">
+            <table class="table table-bordered align-middle mb-0" id="budget-table">
+                <thead style="background-color: #0d8a52; color: white;">
+                    <tr>
+                        <th style="width: 50px;" class="text-center">Sr.</th>
+                        <th>Description / Item Name</th>
+                        <th style="width: 100px;">Qty</th>
+                        <th style="width: 130px;">Unit Rate (PKR)</th>
+                        <th style="width: 140px;">Amount (PKR)</th>
+                        <th style="width: 150px;">Payment Mode</th>
+                        <th>Remarks</th>
+                        <th style="width: 60px;" class="text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="table-body">
+                    {% if items %}
+                        {% for item in items %}
+                        <tr>
+                            <td class="text-center sr-no">{{ loop.index }}</td>
+                            <td>
+                                <input type="text" name="description" class="form-control" value="{{ item.description }}" required>
+                            </td>
+                            <td>
+                                <input type="number" step="any" name="qty" class="form-control qty-input" value="{{ item.qty }}" oninput="updateRow(this)">
+                            </td>
+                            <td>
+                                <input type="number" step="any" name="rate" class="form-control rate-input" value="{{ item.rate }}" oninput="updateRow(this)">
+                            </td>
+                            <td>
+                                <input type="number" step="any" name="amount" class="form-control amount-input" value="{{ item.amount }}" oninput="calculateTotal()">
+                            </td>
+                            <td>
+                                <select name="payment_mode" class="form-select">
+                                    <option value="Cash" {% if item.payment_mode == 'Cash' %}selected{% endif %}>Cash</option>
+                                    <option value="Bank Transfer" {% if item.payment_mode == 'Bank Transfer' %}selected{% endif %}>Bank Transfer</option>
+                                    <option value="In-Kind" {% if item.payment_mode == 'In-Kind' %}selected{% endif %}>In-Kind</option>
+                                    <option value="Cheque" {% if item.payment_mode == 'Cheque' %}selected{% endif %}>Cheque</option>
+                                </select>
+                            </td>
+                            <td>
+                                <input type="text" name="remarks" class="form-control" value="{{ item.remarks or '' }}">
+                            </td>
+                            <td class="text-center">
+                                <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeRow(this)">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <!-- Default Blank Row -->
+                        <tr>
+                            <td class="text-center sr-no">1</td>
+                            <td><input type="text" name="description" class="form-control" placeholder="Item description..." required></td>
+                            <td><input type="number" step="any" name="qty" class="form-control qty-input" value="0" oninput="updateRow(this)"></td>
+                            <td><input type="number" step="any" name="rate" class="form-control rate-input" value="0" oninput="updateRow(this)"></td>
+                            <td><input type="number" step="any" name="amount" class="form-control amount-input" value="0" oninput="calculateTotal()"></td>
+                            <td>
+                                <select name="payment_mode" class="form-select">
+                                    <option value="Cash">Cash</option>
+                                    <option value="Bank Transfer">Bank Transfer</option>
+                                    <option value="In-Kind">In-Kind</option>
+                                    <option value="Cheque">Cheque</option>
+                                </select>
+                            </td>
+                            <td><input type="text" name="remarks" class="form-control" placeholder="Optional notes"></td>
+                            <td class="text-center">
+                                <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeRow(this)">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+                <tfoot class="table-light fw-bold">
+                    <tr>
+                        <td colspan="4" class="text-end text-dark fw-bold">Total Category Budget:</td>
+                        <td>
+                            <input type="text" id="category-total" class="form-control fw-bold text-success bg-white" value="0.00" readonly>
+                        </td>
+                        <td colspan="3"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <div class="d-flex justify-content-between mt-3">
+            <button type="button" class="btn btn-success" onclick="addRow()">
+                <i class="fas fa-plus me-1"></i> Add Row
+            </button>
+            <button type="submit" class="btn btn-primary px-4">
+                <i class="fas fa-save me-1"></i> Save Training Budget
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+function updateRow(element) {
+    const row = element.closest('tr');
+    const qty = parseFloat(row.querySelector('.qty-input').value) || 0;
+    const rate = parseFloat(row.querySelector('.rate-input').value) || 0;
+    const amountInput = row.querySelector('.amount-input');
+    
+    if (qty > 0 && rate > 0) {
+        amountInput.value = (qty * rate).toFixed(2);
+    }
+    calculateTotal();
+}
+
+function calculateTotal() {
+    let total = 0;
+    document.querySelectorAll('.amount-input').forEach(input => {
+        const val = parseFloat(input.value) || 0;
+        total += val < 0 ? 0 : val; // Negative value check
+    });
+    
+    const formattedTotal = total.toFixed(2);
+    document.getElementById('category-total').value = formattedTotal;
+
+    // Sync directly with local storage for summary mapping
+    syncWithSummary(total);
+}
+
+function syncWithSummary(totalAmount) {
+    // Primary sync keys used by the main summary dashboard
+    localStorage.setItem('category_training_material', totalAmount);
+    localStorage.setItem('sub_training_material', totalAmount);
+}
+
+function addRow() {
+    const tbody = document.getElementById('table-body');
+    const rowCount = tbody.children.length + 1;
+    
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+        <td class="text-center sr-no">${rowCount}</td>
+        <td><input type="text" name="description" class="form-control" placeholder="Item description..." required></td>
+        <td><input type="number" step="any" name="qty" class="form-control qty-input" value="0" oninput="updateRow(this)"></td>
+        <td><input type="number" step="any" name="rate" class="form-control rate-input" value="0" oninput="updateRow(this)"></td>
+        <td><input type="number" step="any" name="amount" class="form-control amount-input" value="0" oninput="calculateTotal()"></td>
+        <td>
+            <select name="payment_mode" class="form-select">
+                <option value="Cash">Cash</option>
+                <option value="Bank Transfer">Bank Transfer</option>
+                <option value="In-Kind">In-Kind</option>
+                <option value="Cheque">Cheque</option>
+            </select>
+        </td>
+        <td><input type="text" name="remarks" class="form-control" placeholder="Optional notes"></td>
+        <td class="text-center">
+            <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeRow(this)">
+                <i class="fas fa-trash"></i>
+            </button>
+        </td>
+    `;
+    tbody.appendChild(tr);
+    updateSerialNumbers();
+    calculateTotal();
+}
+
+function removeRow(button) {
+    const tbody = document.getElementById('table-body');
+    if (tbody.children.length > 1) {
+        button.closest('tr').remove();
+        updateSerialNumbers();
+        calculateTotal();
+    }
+}
+
+function updateSerialNumbers() {
+    document.querySelectorAll('#table-body tr').forEach((tr, idx) => {
+        tr.querySelector('.sr-no').textContent = idx + 1;
+    });
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+    calculateTotal();
+
+    document.getElementById('materialForm').addEventListener('input', function() {
+        calculateTotal();
+    });
+});
+</script>
+{% endblock %}

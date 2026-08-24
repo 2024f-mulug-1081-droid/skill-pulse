@@ -1,0 +1,314 @@
+{% extends "base.html" %}
+
+{% block title %}Meals & Refreshments{% endblock %}
+
+{% block content %}
+<!-- Custom CSS for Auto-Adjustable & Expandable Table Cells -->
+<style>
+  /* Table cells will expand automatically based on text length */
+  #mealsTable th, 
+  #mealsTable td {
+    white-space: normal !important;      /* Text wraps automatically to next line */
+    word-break: break-word !important;  /* Long words break nicely instead of hiding */
+    overflow: visible !important;        /* Prevents text clipping/hiding */
+    min-height: 40px;                   /* Minimum height for proper look */
+    height: auto !important;             /* Allows cell height to grow with text */
+    vertical-align: middle;
+  }
+
+  /* Make contenteditable cells feel naturally expandable */
+  #mealsTable td[contenteditable="true"]:focus,
+  #mealsTable th[contenteditable="true"]:focus {
+    background-color: #f0f7ff !important;
+    outline: 2px solid #337ab7 !important;
+    border-radius: 3px;
+  }
+</style>
+
+<!-- Full-width container with zero padding -->
+<div class="container-fluid p-0 m-0 w-100">
+
+  <!-- Top Control Bar (Hidden during print) -->
+  <div class="d-flex justify-content-between align-items-center p-2 bg-white border-bottom d-print-none position-sticky top-0 z-3">
+    <small class="text-muted fw-bold ps-2">
+      <i class="bi bi-info-circle me-1"></i> Shortcuts: 
+      <kbd>Shift</kbd> + <kbd>Delete</kbd> (Delete Row) &nbsp;|&nbsp; 
+      <kbd>Alt</kbd> + <kbd>Delete</kbd> (Delete Column)
+    </small>
+    <div class="d-flex gap-2">
+      <button onclick="addNewRow()" class="btn btn-sm btn-outline-primary fw-bold shadow-sm">
+        <i class="bi bi-plus-lg me-1"></i> Add Row
+      </button>
+      <button onclick="addNewColumn()" class="btn btn-sm btn-outline-primary fw-bold shadow-sm">
+        <i class="bi bi-plus-lg me-1"></i> Add Column
+      </button>
+      <button type="button" class="btn btn-sm btn-warning" onclick="window.print()">
+        Print Section
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="w-100 p-0 m-0" style="background: #ffffff;">
+
+    <!-- Banner Header -->
+    <div class="text-center text-white fw-bold py-2 w-100" style="background-color: #1a4d7c; font-size: 1.25rem; letter-spacing: 0.5px;">
+      2. MEALS & REFRESHMENTS
+    </div>
+
+    <!-- Meals & Refreshments Table -->
+    <div class="table-responsive w-100 m-0 p-0">
+      <table class="table table-bordered mb-0 align-middle w-100" id="mealsTable" style="border-color: #b0c4de;">
+        <thead>
+          <tr class="text-white text-center align-middle" style="background-color: #337ab7; font-size: 0.95rem;">
+            <th style="min-width: 50px;" class="py-2" contenteditable="true">Sr.</th>
+            <th style="min-width: 200px;" class="py-2" contenteditable="true">Description</th>
+            <th style="min-width: 120px;" class="py-2" contenteditable="true">Per Head Rate (PKR)</th>
+            <th style="min-width: 100px;" class="py-2" contenteditable="true">Participants</th>
+            <th style="min-width: 100px;" class="py-2" contenteditable="true">Times / Days</th>
+            <th style="min-width: 120px;" class="py-2" contenteditable="true">Amount (PKR)</th>
+            <th style="min-width: 110px;" class="py-2" contenteditable="true">Payment Mode</th>
+            <th style="min-width: 150px;" class="py-2" contenteditable="true">Remarks</th>
+          </tr>
+        </thead>
+        <tbody style="font-size: 0.92rem;">
+          <tr>
+            <td class="text-center">1</td>
+            <td class="ps-3" contenteditable="true">Breakfast</td>
+            <td class="text-center fw-bold rate-cell" contenteditable="true" style="color: #0000cc !important;">0</td>
+            <td class="text-center fw-bold part-cell" contenteditable="true" style="color: #008000 !important;">50</td>
+            <td class="text-center fw-bold days-cell" contenteditable="true" style="color: #0000cc !important;">3</td>
+            <td class="text-end pe-3 fw-bold amount-cell">0</td>
+            <td class="text-center mode-cell" contenteditable="true">Cash</td>
+            <td contenteditable="true">Hotel Provide</td>
+          </tr>
+          <tr>
+            <td class="text-center">2</td>
+            <td class="ps-3" contenteditable="true">Lunch</td>
+            <td class="text-center fw-bold rate-cell" contenteditable="true" style="color: #0000cc !important;">1,150</td>
+            <td class="text-center fw-bold part-cell" contenteditable="true" style="color: #cc0000 !important;">80</td>
+            <td class="text-center fw-bold days-cell" contenteditable="true" style="color: #0000cc !important;">2</td>
+            <td class="text-end pe-3 fw-bold amount-cell">184,000</td>
+            <td class="text-center mode-cell" contenteditable="true">Cash</td>
+            <td contenteditable="true">provide by the cater</td>
+          </tr>
+          <tr>
+            <td class="text-center">3</td>
+            <td class="ps-3" contenteditable="true">Dinner</td>
+            <td class="text-center fw-bold rate-cell" contenteditable="true" style="color: #0000cc !important;">600</td>
+            <td class="text-center fw-bold part-cell" contenteditable="true" style="color: #008000 !important;">50</td>
+            <td class="text-center fw-bold days-cell" contenteditable="true" style="color: #0000cc !important;">2</td>
+            <td class="text-end pe-3 fw-bold amount-cell">60,000</td>
+            <td class="text-center mode-cell" contenteditable="true">Cash</td>
+            <td contenteditable="true">provide by the cater</td>
+          </tr>
+          <tr>
+            <td class="text-center">4</td>
+            <td class="ps-3" contenteditable="true">Tea & Bakery Biscuits (per session)</td>
+            <td class="text-center fw-bold rate-cell" contenteditable="true" style="color: #0000cc !important;">150</td>
+            <td class="text-center fw-bold part-cell" contenteditable="true" style="color: #cc0000 !important;">80</td>
+            <td class="text-center fw-bold days-cell" contenteditable="true" style="color: #0000cc !important;">2</td>
+            <td class="text-end pe-3 fw-bold amount-cell">24,000</td>
+            <td class="text-center mode-cell" contenteditable="true">Cash</td>
+            <td contenteditable="true">provide by the cater</td>
+          </tr>
+        </tbody>
+        <tfoot style="font-size: 0.95rem;">
+          <!-- TOTAL ROW -->
+          <tr style="background-color: #fff9e6;">
+            <td colspan="5" class="fw-bold ps-3">TOTAL</td>
+            <td class="text-end pe-3 fw-bold" id="totalAmount">268,000</td>
+            <td colspan="2"></td>
+          </tr>
+          <!-- IN-KIND ROW -->
+          <tr style="background-color: #fcebe6;">
+            <td colspan="5" class="fw-bold ps-3">IN-KIND</td>
+            <td class="text-end pe-3 fw-bold" id="inKindAmount">0</td>
+            <td colspan="2"></td>
+          </tr>
+          <!-- PAYABLE ROW -->
+          <tr style="background-color: #e2f0d9;">
+            <td colspan="5" class="fw-bold ps-3">PAYABLE</td>
+            <td class="text-end pe-3 fw-bold" id="payableAmount">268,000</td>
+            <td colspan="2"></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// Initialize page state and calculate on DOM ready
+document.addEventListener('DOMContentLoaded', function() {
+  loadSavedTableState();
+  calculateTotals();
+});
+
+// Real-time calculation and state saving on input change
+document.getElementById('mealsTable').addEventListener('input', function(e) {
+  calculateTotals();
+  saveTableState();
+});
+
+function calculateTotals() {
+  const rows = document.querySelectorAll('#mealsTable tbody tr');
+  let grandTotal = 0;
+  let inKindTotal = 0;
+
+  rows.forEach(row => {
+    const rateCell = row.querySelector('.rate-cell');
+    const partCell = row.querySelector('.part-cell');
+    const daysCell = row.querySelector('.days-cell');
+    const amountCell = row.querySelector('.amount-cell');
+    const modeCell = row.querySelector('.mode-cell');
+
+    if (rateCell && partCell && daysCell && amountCell) {
+      const rate = parseFloat(rateCell.innerText.replace(/,/g, '')) || 0;
+      const part = parseFloat(partCell.innerText.replace(/,/g, '')) || 0;
+      const days = parseFloat(daysCell.innerText.replace(/,/g, '')) || 0;
+      
+      const lineTotal = rate * part * days;
+      amountCell.innerText = lineTotal > 0 ? lineTotal.toLocaleString() : '0';
+      
+      grandTotal += lineTotal;
+
+      if (modeCell && modeCell.innerText.trim().toLowerCase().includes('in-kind')) {
+        inKindTotal += lineTotal;
+      }
+    }
+  });
+
+  const payableTotal = grandTotal - inKindTotal;
+
+  if (document.getElementById('totalAmount')) {
+    document.getElementById('totalAmount').innerText = grandTotal > 0 ? grandTotal.toLocaleString() : '0';
+  }
+  if (document.getElementById('inKindAmount')) {
+    document.getElementById('inKindAmount').innerText = inKindTotal > 0 ? inKindTotal.toLocaleString() : '0';
+  }
+  if (document.getElementById('payableAmount')) {
+    document.getElementById('payableAmount').innerText = payableTotal > 0 ? payableTotal.toLocaleString() : '0';
+  }
+
+  // Save calculated totals to central localStorage for Summary Page
+  updateLocalStorage('meals_refreshments', grandTotal, payableTotal, inKindTotal);
+}
+
+// Function to update localStorage safely
+function updateLocalStorage(sectionKey, total, payable, inKind) {
+  let budgetData = JSON.parse(localStorage.getItem('budgetTotals')) || {};
+  budgetData[sectionKey] = {
+    total: parseFloat(total) || 0,
+    payable: parseFloat(payable) || 0,
+    in_kind: parseFloat(inKind) || 0
+  };
+  localStorage.setItem('budgetTotals', JSON.stringify(budgetData));
+}
+
+// Save complete HTML table state to Local Storage
+function saveTableState() {
+  const tableHtml = document.getElementById('mealsTable').innerHTML;
+  localStorage.setItem('mealsTableHtml', tableHtml);
+}
+
+// Load saved HTML table state from Local Storage
+function loadSavedTableState() {
+  const savedHtml = localStorage.getItem('mealsTableHtml');
+  if (savedHtml) {
+    document.getElementById('mealsTable').innerHTML = savedHtml;
+  }
+}
+
+// Shortcuts: Shift+Delete (Delete Row), Alt+Delete (Delete Column)
+document.getElementById('mealsTable').addEventListener('keydown', function(e) {
+  const isDeleteKey = (e.key === 'Delete' || e.key === 'Backspace');
+  const cell = e.target;
+  
+  if (!isDeleteKey || (cell.tagName !== 'TD' && cell.tagName !== 'TH')) return;
+
+  const table = document.getElementById('mealsTable');
+
+  if (e.shiftKey) {
+    const row = cell.closest('tr');
+    const tbody = table.querySelector('tbody');
+    
+    if (row && tbody.rows.length > 1) {
+      e.preventDefault();
+      row.remove();
+      updateSerialNumbers();
+      calculateTotals();
+      saveTableState();
+    }
+  } else if (e.altKey) {
+    const colIndex = cell.cellIndex;
+    const headerRow = table.querySelector('thead tr');
+    
+    if (headerRow.children.length > 1) {
+      e.preventDefault();
+      headerRow.children[colIndex].remove();
+      const rows = table.querySelectorAll('tbody tr');
+      rows.forEach(r => r.children[colIndex].remove());
+      calculateTotals();
+      saveTableState();
+    }
+  }
+});
+
+// Dynamic Serial Numbering
+function updateSerialNumbers() {
+  const tbody = document.querySelector('#mealsTable tbody');
+  Array.from(tbody.rows).forEach((row, idx) => {
+    if (row.children[0]) {
+      row.children[0].innerText = idx + 1;
+    }
+  });
+}
+
+// Add Row
+function addNewRow() {
+  const table = document.getElementById('mealsTable');
+  const tbody = table.querySelector('tbody');
+  const srNum = tbody.rows.length + 1;
+
+  const newRow = document.createElement('tr');
+  newRow.innerHTML = `
+    <td class="text-center">${srNum}</td>
+    <td class="ps-3" contenteditable="true">New Item</td>
+    <td class="text-center fw-bold rate-cell" contenteditable="true" style="color: #0000cc !important;">0</td>
+    <td class="text-center fw-bold part-cell" contenteditable="true" style="color: #cc0000 !important;">0</td>
+    <td class="text-center fw-bold days-cell" contenteditable="true" style="color: #0000cc !important;">1</td>
+    <td class="text-end pe-3 fw-bold amount-cell">0</td>
+    <td class="text-center mode-cell" contenteditable="true">Cash</td>
+    <td contenteditable="true"></td>
+  `;
+
+  tbody.appendChild(newRow);
+  calculateTotals();
+  saveTableState();
+}
+
+// Add Column
+function addNewColumn() {
+  const table = document.getElementById('mealsTable');
+  const headerRow = table.querySelector('thead tr');
+  const bodyRows = table.querySelectorAll('tbody tr');
+
+  const newTh = document.createElement('th');
+  newTh.className = "py-2 text-center";
+  newTh.contentEditable = "true";
+  newTh.innerText = "New Column";
+  headerRow.appendChild(newTh);
+
+  bodyRows.forEach(row => {
+    const newTd = document.createElement('td');
+    newTd.contentEditable = "true";
+    newTd.className = "text-center";
+    newTd.innerText = "-";
+    row.appendChild(newTd);
+  });
+  saveTableState();
+}
+</script>
+{% endblock %}

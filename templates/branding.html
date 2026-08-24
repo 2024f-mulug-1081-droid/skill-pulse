@@ -1,0 +1,293 @@
+{% extends "base.html" %}
+
+{% block title %}Branding{% endblock %}
+
+{% block content %}
+<style>
+  #brandingTable th, 
+  #brandingTable td {
+    white-space: normal !important;
+    word-break: break-word !important;
+    overflow: visible !important;
+    min-height: 40px;
+    height: auto !important;
+    vertical-align: middle;
+  }
+
+  #brandingTable td[contenteditable="true"]:focus,
+  #brandingTable th[contenteditable="true"]:focus {
+    background-color: #f0f7ff !important;
+    outline: 2px solid #337ab7 !important;
+    border-radius: 3px;
+  }
+</style>
+
+<div class="container-fluid p-0 m-0 w-100">
+
+  <div class="d-flex justify-content-between align-items-center p-2 bg-white border-bottom d-print-none position-sticky top-0 z-3">
+    <small class="text-muted fw-bold ps-2">
+      <i class="bi bi-info-circle me-1"></i> Shortcuts: 
+      <kbd>Shift</kbd> + <kbd>Delete</kbd> (Delete Row) &nbsp;|&nbsp; 
+      <kbd>Alt</kbd> + <kbd>Delete</kbd> (Delete Column)
+    </small>
+    <div class="d-flex gap-2">
+      <button onclick="addNewRow()" class="btn btn-sm btn-outline-primary fw-bold shadow-sm">
+        <i class="bi bi-plus-lg me-1"></i> Add Row
+      </button>
+      <button onclick="addNewColumn()" class="btn btn-sm btn-outline-primary fw-bold shadow-sm">
+        <i class="bi bi-plus-lg me-1"></i> Add Column
+      </button>
+      <button onclick="resetCache()" class="btn btn-sm btn-outline-danger fw-bold shadow-sm">
+        Reset Table
+      </button>
+      <button type="button" class="btn btn-sm btn-warning" onclick="window.print()">
+        Print Section
+      </button>
+    </div>
+  </div>
+
+  <div class="w-100 p-0 m-0" style="background: #ffffff;">
+
+    <div class="text-center text-white fw-bold py-2 w-100" style="background-color: #1a4d7c; font-size: 1.25rem; letter-spacing: 0.5px;">
+      4. BRANDING
+    </div>
+
+    <div class="table-responsive w-100 m-0 p-0">
+      <table class="table table-bordered mb-0 align-middle w-100" id="brandingTable" style="border-color: #b0c4de;">
+        <thead>
+          <tr class="text-white text-center align-middle" style="background-color: #337ab7; font-size: 0.95rem;">
+            <th style="min-width: 50px;" class="py-2" contenteditable="true">Sr.</th>
+            <th style="min-width: 250px;" class="py-2" contenteditable="true">Description</th>
+            <th style="min-width: 130px;" class="py-2" contenteditable="true">Unit Rate (PKR)</th>
+            <th style="min-width: 100px;" class="py-2" contenteditable="true">Quantity</th>
+            <th style="min-width: 130px;" class="py-2" contenteditable="true">Amount (PKR)</th>
+            <th style="min-width: 120px;" class="py-2" contenteditable="true">Payment Mode</th>
+            <th style="min-width: 180px;" class="py-2" contenteditable="true">Remarks</th>
+          </tr>
+        </thead>
+        <tbody style="font-size: 0.92rem;">
+          <tr>
+            <td class="text-center sr-num">1</td>
+            <td class="ps-3" contenteditable="true">Branding Material / Standees</td>
+            <td class="text-center fw-bold rate-cell" contenteditable="true" style="color: #0000cc !important;">0</td>
+            <td class="text-center fw-bold qty-cell" contenteditable="true" style="color: #0000cc !important;">0</td>
+            <td class="text-end pe-3 fw-bold amount-cell" contenteditable="true" style="color: #0000cc !important;">0</td>
+            <td class="text-center mode-cell" contenteditable="true">Cash</td>
+            <td contenteditable="true"></td>
+          </tr>
+        </tbody>
+        <tfoot style="font-size: 0.95rem;">
+          <tr style="background-color: #fff9e6;">
+            <td colspan="4" class="fw-bold ps-3">TOTAL</td>
+            <td class="text-end pe-3 fw-bold" id="totalAmount">0</td>
+            <td colspan="2"></td>
+          </tr>
+          <tr style="background-color: #fcebe6;">
+            <td colspan="4" class="fw-bold ps-3">IN-KIND</td>
+            <td class="text-end pe-3 fw-bold" id="inKindAmount">0</td>
+            <td colspan="2"></td>
+          </tr>
+          <tr style="background-color: #e2f0d9;">
+            <td colspan="4" class="fw-bold ps-3">PAYABLE</td>
+            <td class="text-end pe-3 fw-bold" id="payableAmount">0</td>
+            <td colspan="2"></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  loadSavedTableState();
+  attachEvents();
+  calculateTotals();
+});
+
+// Cache Reset Function
+function resetCache() {
+  localStorage.removeItem('brandingTableHtml_v2');
+  location.reload();
+}
+
+function attachEvents() {
+  const table = document.getElementById('brandingTable');
+  
+  table.removeEventListener('input', handleInput);
+  table.addEventListener('input', handleInput);
+}
+
+function handleInput(e) {
+  const target = e.target;
+  
+  // Rate * Quantity -> Auto Amount calculation (Includes negative value protection)
+  if (target.classList.contains('rate-cell') || target.classList.contains('qty-cell')) {
+    const row = target.closest('tr');
+    const rateCell = row.querySelector('.rate-cell');
+    const qtyCell = row.querySelector('.qty-cell');
+    const amountCell = row.querySelector('.amount-cell');
+
+    if (rateCell && qtyCell && amountCell) {
+      let rate = parseFloat(rateCell.innerText.replace(/,/g, '')) || 0;
+      let qty = parseFloat(qtyCell.innerText.replace(/,/g, '')) || 0;
+      
+      rate = rate < 0 ? 0 : rate;
+      qty = qty < 0 ? 0 : qty;
+
+      if (rate >= 0 && qty >= 0) {
+        amountCell.innerText = (rate * qty).toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 2});
+      }
+    }
+  }
+
+  calculateTotals();
+  saveTableState();
+}
+
+function calculateTotals() {
+  const rows = document.querySelectorAll('#brandingTable tbody tr');
+  let grandTotal = 0;
+  let inKindTotal = 0;
+
+  rows.forEach(row => {
+    const amountCell = row.querySelector('.amount-cell');
+    const modeCell = row.querySelector('.mode-cell');
+
+    if (amountCell) {
+      const val = amountCell.innerText.replace(/,/g, '').trim();
+      let lineTotal = parseFloat(val) || 0;
+      lineTotal = lineTotal < 0 ? 0 : lineTotal;
+      
+      grandTotal += lineTotal;
+
+      if (modeCell && modeCell.innerText.trim().toLowerCase().includes('in-kind')) {
+        inKindTotal += lineTotal;
+      }
+    }
+  });
+
+  const payableTotal = grandTotal - inKindTotal;
+
+  document.getElementById('totalAmount').innerText = grandTotal.toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 2});
+  document.getElementById('inKindAmount').innerText = inKindTotal.toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 2});
+  document.getElementById('payableAmount').innerText = payableTotal.toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 2});
+
+  updateLocalStorage('branding', grandTotal, payableTotal, inKindTotal);
+}
+
+function updateLocalStorage(sectionKey, total, payable, inKind) {
+  let budgetData = JSON.parse(localStorage.getItem('budgetTotals')) || {};
+  budgetData[sectionKey] = {
+    total: parseFloat(total) || 0,
+    payable: parseFloat(payable) || 0,
+    in_kind: parseFloat(inKind) || 0
+  };
+  localStorage.setItem('budgetTotals', JSON.stringify(budgetData));
+
+  // Direct Key Syncing for Summary Dashboard Fallback
+  localStorage.setItem('category_branding', total);
+  localStorage.setItem('sub_branding', total);
+}
+
+function saveTableState() {
+  const tableHtml = document.getElementById('brandingTable').innerHTML;
+  localStorage.setItem('brandingTableHtml_v2', tableHtml);
+}
+
+function loadSavedTableState() {
+  const savedHtml = localStorage.getItem('brandingTableHtml_v2');
+  if (savedHtml) {
+    document.getElementById('brandingTable').innerHTML = savedHtml;
+  }
+}
+
+// Shortcuts
+document.getElementById('brandingTable').addEventListener('keydown', function(e) {
+  const isDeleteKey = (e.key === 'Delete' || e.key === 'Backspace');
+  const cell = e.target;
+  
+  if (!isDeleteKey || (cell.tagName !== 'TD' && cell.tagName !== 'TH')) return;
+
+  const table = document.getElementById('brandingTable');
+
+  if (e.shiftKey) {
+    const row = cell.closest('tr');
+    const tbody = table.querySelector('tbody');
+    
+    if (row && tbody.rows.length > 1) {
+      e.preventDefault();
+      row.remove();
+      updateSerialNumbers();
+      calculateTotals();
+      saveTableState();
+    }
+  } else if (e.altKey) {
+    const colIndex = cell.cellIndex;
+    const headerRow = table.querySelector('thead tr');
+    
+    if (headerRow.children.length > 1) {
+      e.preventDefault();
+      headerRow.children[colIndex].remove();
+      const rows = table.querySelectorAll('tbody tr');
+      rows.forEach(r => r.children[colIndex].remove());
+      calculateTotals();
+      saveTableState();
+    }
+  }
+});
+
+function updateSerialNumbers() {
+  const tbody = document.querySelector('#brandingTable tbody');
+  Array.from(tbody.rows).forEach((row, idx) => {
+    const srCell = row.querySelector('.sr-num') || row.children[0];
+    if (srCell) {
+      srCell.innerText = idx + 1;
+    }
+  });
+}
+
+function addNewRow() {
+  const tbody = document.querySelector('#brandingTable tbody');
+  const srNum = tbody.rows.length + 1;
+
+  const newRow = document.createElement('tr');
+  newRow.innerHTML = `
+    <td class="text-center sr-num">${srNum}</td>
+    <td class="ps-3" contenteditable="true">Branding Material</td>
+    <td class="text-center fw-bold rate-cell" contenteditable="true" style="color: #0000cc !important;">0</td>
+    <td class="text-center fw-bold qty-cell" contenteditable="true" style="color: #0000cc !important;">0</td>
+    <td class="text-end pe-3 fw-bold amount-cell" contenteditable="true" style="color: #0000cc !important;">0</td>
+    <td class="text-center mode-cell" contenteditable="true">Cash</td>
+    <td contenteditable="true"></td>
+  `;
+
+  tbody.appendChild(newRow);
+  attachEvents();
+  calculateTotals();
+  saveTableState();
+}
+
+function addNewColumn() {
+  const table = document.getElementById('brandingTable');
+  const headerRow = table.querySelector('thead tr');
+  const bodyRows = table.querySelectorAll('tbody tr');
+
+  const newTh = document.createElement('th');
+  newTh.className = "py-2 text-center";
+  newTh.contentEditable = "true";
+  newTh.innerText = "New Column";
+  headerRow.appendChild(newTh);
+
+  bodyRows.forEach(row => {
+    const newTd = document.createElement('td');
+    newTd.contentEditable = "true";
+    newTd.className = "text-center";
+    newTd.innerText = "-";
+    row.appendChild(newTd);
+  });
+  saveTableState();
+}
+</script>
+{% endblock %}

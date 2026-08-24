@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Alkhidmat Dashboard{% endblock %}</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        /* Base Structural Layout Fixes */
+        body {
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        .wrapper {
+            display: flex;
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styling */
+        .sidebar-container {
+            width: 280px;
+            min-width: 280px;
+            min-height: 100vh;
+            background-color: #198754 !important; /* Alkhidmat Green */
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            padding: 1rem;
+        }
+
+        /* Alignment Fixes for Nav Links */
+        .sidebar-nav .nav-link {
+            color: #ffffff !important;
+            font-weight: 500;
+            padding: 10px 14px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 10px;
+            text-decoration: none;
+            transition: background-color 0.2s ease;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .sidebar-nav .nav-link .nav-label {
+            flex-grow: 1;
+            text-align: left;
+        }
+
+        .sidebar-nav .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.15);
+        }
+
+        /* Chevron rotation when toggled */
+        .sidebar-nav .nav-link[data-bs-toggle="collapse"] .chevron-icon {
+            transition: transform 0.2s ease;
+            margin-left: auto;
+        }
+
+        .sidebar-nav .nav-link[data-bs-toggle="collapse"][aria-expanded="true"] .chevron-icon {
+            transform: rotate(180deg);
+        }
+
+        /* Uniform Sub-menu Styling & Alignment */
+        .sidebar-submenu {
+            list-style: none !important;
+            padding-left: 1rem !important;
+            margin: 4px 0 6px 0 !important;
+        }
+
+        .sidebar-submenu li {
+            position: relative;
+        }
+
+        .sidebar-submenu .submenu-link {
+            color: rgba(255, 255, 255, 0.85) !important;
+            font-size: 0.88rem;
+            padding: 6px 12px 6px 20px;
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+            border-radius: 4px;
+            transition: color 0.2s ease, background-color 0.2s ease;
+            position: relative;
+        }
+
+        .sidebar-submenu .submenu-link::before {
+            content: "•";
+            position: absolute;
+            left: 8px;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1rem;
+        }
+
+        .sidebar-submenu .submenu-link:hover {
+            color: #ffffff !important;
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .sidebar-submenu .submenu-link:hover::before {
+            color: #ffffff;
+        }
+
+        /* Main Content Panel */
+        .main {
+            flex-grow: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            background-color: #f8f9fa;
+        }
+
+        @media print {
+            .sidebar-container, 
+            .topbar, 
+            footer, 
+            .btn, 
+            button, 
+            nav, 
+            .navbar, 
+            .search-box {
+                display: none !important;
+            }
+
+            body, .wrapper, .main, .content, .card, .card-body {
+                background: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                box-shadow: none !important;
+                border: none !important;
+                overflow: visible !important;
+            }
+
+            input.form-control {
+                border: none !important;
+                background: transparent !important;
+                box-shadow: none !important;
+                padding: 0 !important;
+            }
+
+            .table-responsive {
+                overflow: visible !important;
+            }
+
+            .table {
+                width: 100% !important;
+                border-collapse: collapse !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="wrapper">
+    
+    <!-- ================= SIDEBAR ================= -->
+    <div class="sidebar-container">
+        <!-- Header Logo -->
+        <a href="{{ url_for('dashboard') }}" class="d-flex align-items-center mb-3 text-white text-decoration-none px-2">
+            <span class="fs-4 fw-bold">Skill Pulse</span>
+        </a>
+        <hr class="bg-white my-2">
+
+        <!-- Navigation List -->
+        <ul class="nav nav-pills flex-column mb-auto sidebar-nav gap-1 p-0">
+            
+            <!-- 1. Overview Dashboard -->
+            <li class="nav-item">
+                <a class="nav-link {% if request.endpoint == 'overview' %}active{% endif %}" href="{{ url_for('overview') }}">
+                    <i class="bi bi-speedometer2"></i>
+                    <span class="nav-label">Overview Dashboard</span>
+                </a>
+            </li>
+
+            <!-- 2. Training Calendar -->
+            <li class="nav-item">
+                <a href="{{ url_for('calendar') }}" class="nav-link {% if request.endpoint == 'calendar' %}active{% endif %}">
+                    <i class="bi bi-calendar3"></i>
+                    <span class="nav-label">Training Calendar</span>
+                </a>
+            </li>
+<!-- 3. Training Request Form Collapsible Menu -->
+<li class="nav-item">
+    <a class="nav-link" 
+       data-bs-toggle="collapse" 
+       href="#trainingRequestSubmenu" 
+       role="button"
+       aria-expanded="false"
+       aria-controls="trainingRequestSubmenu">
+        <i class="bi bi-file-earmark-text"></i>
+        <span class="nav-label">Training Request Form</span>
+        <i class="bi bi-chevron-down small chevron-icon"></i>
+    </a>
+
+    <div class="collapse" id="trainingRequestSubmenu">
+        <ul class="sidebar-submenu">
+            <li>
+                <a class="submenu-link" href="{{ url_for('training_request_form') }}">Training Form</a>
+            </li>
+            <li>
+                <a class="submenu-link" href="{{ url_for('training_request_details') }}">Training Details</a>
+            </li>
+            <li>
+                <a class="submenu-link" href="#">Other Data Entry</a>
+            </li>
+        </ul>
+    </div>
+</li>
+
+            <!-- 4. Training Budget Collapsible Menu -->
+            <li class="nav-item">
+                <a class="nav-link" 
+                   data-bs-toggle="collapse" 
+                   href="#budgetSubmenu" 
+                   role="button"
+                   aria-expanded="false"
+                   aria-controls="budgetSubmenu">
+                    <i class="bi bi-folder"></i>
+                    <span class="nav-label">Training Budget</span>
+                    <i class="bi bi-chevron-down small chevron-icon"></i>
+                </a>
+
+                <div class="collapse" id="budgetSubmenu">
+                    <ul class="sidebar-submenu">
+                        <li><a href="{{ url_for('budget_summary') }}" class="submenu-link">Budget Summary</a></li>
+                        <li><a href="{{ url_for('budget_details') }}" class="submenu-link">Budget Details</a></li>
+                        <li><a href="{{ url_for('training_material') }}" class="submenu-link">1. Training Material</a></li>
+                        <li><a href="{{ url_for('meals_refreshments') }}" class="submenu-link">2. Meals & Refreshments</a></li>
+                        <li><a href="{{ url_for('accommodation') }}" class="submenu-link">3. Accommodation</a></li>
+                        <li><a href="{{ url_for('branding') }}" class="submenu-link">4. Branding</a></li>
+                        <li><a href="{{ url_for('stationary') }}" class="submenu-link">5. Stationary</a></li>
+                        <li><a href="{{ url_for('branding_staff') }}" class="submenu-link">6. Staff Overtime</a></li>
+                        <li><a href="{{ url_for('miscellaneous') }}" class="submenu-link">7. Miscellaneous / Contingency</a></li>
+                    </ul>
+                </div>
+            </li>
+<!-- 5. Training Management Checklist Collapsible Menu -->
+<li class="nav-item">
+    <a class="nav-link {% if request.endpoint in ['dashboard', 'checklist', 'training_request_details', 'reports', 'import_excel', 'other_data_entry'] %}active{% endif %}" 
+       data-bs-toggle="collapse" 
+       href="#checklistDropdown" 
+       role="button" 
+       aria-expanded="{% if request.endpoint in ['dashboard', 'checklist', 'training_request_details', 'reports', 'import_excel', 'other_data_entry'] %}true{% else %}false{% endif %}"
+       aria-controls="checklistDropdown">
+        <i class="bi bi-check2-square"></i>
+        <span class="nav-label">Training Management Checklist</span>
+        <i class="bi bi-chevron-down small chevron-icon"></i>
+    </a>
+
+    <div class="collapse {% if request.endpoint in ['dashboard', 'checklist', 'training_request_details', 'reports', 'import_excel', 'other_data_entry'] %}show{% endif %}" id="checklistDropdown">
+        <ul class="sidebar-submenu">
+            <li><a href="{{ url_for('dashboard') }}" class="submenu-link {% if request.endpoint == 'dashboard' %}active{% endif %}">Dashboard</a></li>
+            <li><a href="{{ url_for('checklist') }}" class="submenu-link {% if request.endpoint == 'checklist' %}active{% endif %}">Checklist</a></li>
+            <li>
+    <a href="{{ url_for('training_management_details') }}" class="submenu-link {% if request.endpoint == 'training_management_details' %}active{% endif %}">
+        Training Details
+    </a>
+</li>
+            <li><a href="{{ url_for('reports') }}" class="submenu-link {% if request.endpoint == 'reports' %}active{% endif %}">Reports</a></li>
+            <li><a href="{{ url_for('import_excel') }}" class="submenu-link {% if request.endpoint == 'import_excel' %}active{% endif %}">Import Excel</a></li>
+            <li><a href="{{ url_for('other_data_entry') }}" class="submenu-link {% if request.endpoint == 'other_data_entry' %}active{% endif %}">Other Data Entry</a></li>
+        </ul>
+    </div>
+</li>
+            <!-- 6. Training Schedule -->
+            <li class="nav-item">
+                <a href="{{ url_for('training_schedule') }}" class="nav-link {% if request.endpoint == 'training_schedule' %}active{% endif %}">
+                    <i class="bi bi-clock-history"></i>
+                    <span class="nav-label">Training Schedule</span>
+                </a>
+            </li>
+<!-- 7. Training Feedback Form -->
+<li class="nav-item">
+    <a href="{{ url_for('training_feedback') }}" class="nav-link {% if request.endpoint == 'training_feedback' %}active{% endif %}">
+        <i class="bi bi-chat-left-text"></i>
+        <span class="nav-label">Training Feedback Form</span>
+    </a>
+</li>
+
+<!-- 8. View Feedback Responses -->
+<li class="nav-item">
+    <a href="{{ url_for('feedback_responses') }}" class="nav-link {% if request.endpoint == 'feedback_responses' %}active{% endif %}">
+        <i class="bi bi-card-checklist"></i>
+        <span class="nav-label">View Feedback Responses</span>
+    </a>
+</li>
+
+        </ul>
+    </div>
+
+    <!-- ================= MAIN CONTENT ================= -->
+    <div class="main">
+        <!-- Top Navigation Bar -->
+        <nav class="navbar navbar-expand-lg navbar-light bg-light border-bottom shadow-sm px-3">
+            <div class="container-fluid d-flex justify-content-between align-items-center">
+                <h4 class="mb-0 fw-bold text-success">
+                    {% block page_title %}Dashboard{% endblock %}
+                </h4>
+
+    <div class="top-icons d-flex align-items-center gap-3">
+        
+        <!-- Notification Dropdown Container -->
+        <div class="notification-dropdown-container position-relative">
+            <button type="button" class="btn border-0 p-0 position-relative text-dark" id="notifDropdownBtn" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-bell-fill fs-5"></i>
+                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" id="notifBadge" style="display: none;">
+                    0
+                </span>
+            </button>
+
+            <div class="dropdown-menu dropdown-menu-end p-0 shadow-lg border-secondary text-light bg-dark" id="notifDropdownMenu" style="width: 320px; max-height: 400px;">
+                <div class="d-flex justify-content-between align-items-center p-3 border-bottom border-secondary">
+                    <h6 class="m-0 fw-bold">Notifications</h6>
+                    <button class="btn btn-sm btn-link text-decoration-none text-info p-0" id="markAllReadBtn" style="display: none;">Mark all as read</button>
+                </div>
+
+                <div class="notification-list overflow-auto" id="notificationListContainer" style="max-height: 300px;">
+                    <div class="p-3 text-center text-secondary small">No notifications available</div>
+                </div>
+            </div>
+        </div>
+
+      <!-- Dynamic Auth Button (Admin Profile & Logout / Login) -->
+{% if session.get('user') or session.get('user_id') or session.get('logged_in') %}
+    <div class="d-flex align-items-center gap-2">
+        <!-- Admin Profile Link -->
+        <a href="{{ url_for('admin') }}" class="text-decoration-none fw-semibold text-dark me-2 hover-opacity" title="View Admin Profile">
+            <i class="bi bi-person-circle text-primary fs-5 align-middle me-1"></i> 
+            <span>{{ session.get('user', 'Admin') }}</span>
+        </a>
+        
+        <!-- Logout Button -->
+        <a href="{{ url_for('logout') }}" class="btn btn-outline-danger btn-sm rounded-pill px-3 ms-1">
+            <i class="bi bi-box-arrow-right me-1"></i> Logout
+        </a>
+    </div>
+{% else %}
+    <a href="{{ url_for('login') }}" class="btn btn-success btn-sm rounded-pill px-3">
+        <i class="bi bi-box-arrow-in-right me-1"></i> Login
+    </a>
+{% endif %}
+
+
+    </div>
+</nav>
+
+        <!-- Dynamic Page Content Block -->
+        <div class="content p-3">
+            {% block content %}
+            {% endblock %}
+        </div>
+
+        <!-- Footer -->
+        <footer class="mt-auto text-center py-3 border-top">
+            © 2026 Alkhidmat Foundation | Skill pulse
+        </footer>
+
+    </div>
+
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Chart JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Custom JS -->
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    // ==========================================
+    // FIXED: REMEMBER DROPDOWN OPEN/CLOSE STATE
+    // ==========================================
+    const collapseElements = document.querySelectorAll('.sidebar-container .collapse');
+
+    collapseElements.forEach(function (collapseEl) {
+        const id = collapseEl.getAttribute('id');
+        const triggerBtn = document.querySelector(`[href="#${id}"]`);
+
+        // 1. Page load par check karo ke kya yeh dropdown khulla rakhna hai
+        if (localStorage.getItem('sidebar_menu_' + id) === 'open') {
+            collapseEl.classList.add('show');
+            if (triggerBtn) {
+                triggerBtn.classList.remove('collapsed');
+                triggerBtn.setAttribute('aria-expanded', 'true');
+            }
+        }
+
+        // 2. Jab aap manual dropdown kholein -> State save "open"
+        collapseEl.addEventListener('shown.bs.collapse', function () {
+            localStorage.setItem('sidebar_menu_' + id, 'open');
+        });
+
+        // 3. Jab aap manual dropdown band karein -> State save "closed"
+        collapseEl.addEventListener('hidden.bs.collapse', function () {
+            localStorage.setItem('sidebar_menu_' + id, 'closed');
+        });
+    });
+
+
+    // ==========================================
+    // Dynamic Notifications Fetching
+    // ==========================================
+    function fetchNotifications() {
+        fetch('/api/notifications')
+            .then(response => response.json())
+            .then(data => {
+                const container = document.getElementById('notificationListContainer');
+                const badge = document.getElementById('notifBadge');
+                const markAllBtn = document.getElementById('markAllReadBtn');
+
+                if (data.notifications && data.notifications.length > 0) {
+                    badge.textContent = data.count;
+                    badge.style.display = 'inline-block';
+                    markAllBtn.style.display = 'inline-block';
+
+                    let html = '';
+                    data.notifications.forEach(notif => {
+                        html += `
+                            <a href="${notif.link}" class="dropdown-item p-3 border-bottom border-secondary notif-item text-wrap unread-notif" data-notif-id="${notif.id}">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <strong class="small text-light">${notif.title}</strong>
+                                    <small class="text-muted ms-2" style="font-size: 0.75rem;">${notif.timestamp}</small>
+                                </div>
+                                <p class="mb-1 small text-secondary text-truncate">${notif.message}</p>
+                            </a>
+                        `;
+                    });
+                    container.innerHTML = html;
+                } else {
+                    badge.style.display = 'none';
+                    markAllBtn.style.display = 'none';
+                    container.innerHTML = '<div class="p-3 text-center text-secondary small">No notifications available</div>';
+                }
+            })
+            .catch(err => console.error('Error fetching notifications:', err));
+    }
+
+    fetchNotifications();
+    setInterval(fetchNotifications, 30000);
+
+    // Notification Read Handler
+    document.addEventListener('click', function (e) {
+        const item = e.target.closest('.notif-item');
+        if (!item) return;
+
+        const notifId = item.getAttribute('data-notif-id');
+        if (notifId) {
+            fetch(`/api/notifications/read/${notifId}`, { method: 'POST' })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) fetchNotifications();
+                });
+        }
+
+        const targetUrl = item.getAttribute('href');
+        if (!targetUrl || targetUrl === '#' || targetUrl === 'javascript:void(0);') {
+            e.preventDefault();
+        }
+    });
+
+    // Table Selection
+    document.querySelectorAll(".task-row").forEach(function (row) {
+        row.addEventListener("click", function () {
+            document.querySelectorAll(".task-row").forEach(function (r) {
+                r.classList.remove("table-primary");
+            });
+
+            this.classList.add("table-primary");
+
+            const deleteInput = document.getElementById("delete_id");
+            if (deleteInput && this.dataset.id) {
+                deleteInput.value = this.dataset.id;
+            }
+        });
+    });
+
+});
+</script>
+
+
+{% block scripts %}{% endblock %}
+
+</body>
+</html>

@@ -1,0 +1,361 @@
+/* ==========================================
+   GENERAL
+========================================== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+    background: #f4f7fb;
+}
+
+/* ==========================================
+   LAYOUT & CONTAINER
+========================================== */
+
+.wrapper {
+    display: flex;
+    min-height: 100vh;
+}
+
+.main {
+    flex-grow: 1;
+    min-width: 0;
+    background: #f4f7fb;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ==========================================
+   TOP NAVBAR
+========================================== */
+
+.topbar {
+    height: 70px;
+    background: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 30px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, .08);
+}
+
+.search-box {
+    width: 350px;
+    background: #f3f3f3;
+    border-radius: 30px;
+    padding: 10px 20px;
+}
+
+.search-box input {
+    border: none;
+    outline: none;
+    background: none;
+    width: 85%;
+}
+
+.search-box i {
+    color: #777;
+}
+
+.top-icons {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
+
+.notification {
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.admin {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.admin i {
+    font-size: 34px;
+    color: #198754;
+}
+
+/* ==========================================
+   CONTENT & HERO
+========================================== */
+
+.content {
+    padding: 30px;
+    flex: 1;
+}
+
+.hero {
+    background: linear-gradient(135deg, #198754, #2fbf71);
+    color: white;
+    padding: 35px;
+    border-radius: 15px;
+    margin-bottom: 30px;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, .10);
+}
+
+.hero h1 {
+    font-size: 32px;
+    font-weight: bold;
+}
+
+.hero p {
+    margin-top: 10px;
+    font-size: 16px;
+}
+
+.hero-progress {
+    margin-top: 25px;
+}
+
+.progress {
+    height: 22px;
+    border-radius: 30px;
+    overflow: hidden;
+}
+
+.progress-bar {
+    background: #ffffff;
+    color: #198754;
+    font-weight: bold;
+}
+
+/* ==========================================
+   CARDS & TABLES
+========================================== */
+
+.card-box {
+    background: white;
+    border-radius: 15px;
+    padding: 25px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, .08);
+    transition: .3s;
+}
+
+.card-box:hover {
+    transform: translateY(-5px);
+}
+
+.card-box h5 {
+    color: #666;
+    margin-bottom: 10px;
+}
+
+.card-box h2 {
+    font-size: 34px;
+    color: #198754;
+    font-weight: bold;
+}
+
+.card-box p {
+    color: #888;
+    margin-top: 5px;
+}
+
+.info-card {
+    background: white;
+    border-radius: 15px;
+    padding: 25px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, .08);
+}
+
+.text-success-dark {
+    color: #146c43;
+}
+
+.info-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.info-icon {
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    background: #198754;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    margin-right: 15px;
+}
+
+.info-text h6 {
+    color: #888;
+    margin: 0;
+}
+
+.info-text h5 {
+    margin: 2px 0 0;
+    font-size: 17px;
+}
+
+.chart-box {
+    background: white;
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, .08);
+    height: 300px;
+    overflow: hidden;
+}
+
+.chart-box h4 {
+    margin-bottom: 15px;
+    color: #198754;
+}
+
+#statusChart,
+#barChart {
+    width: 100% !important;
+    height: 180px !important;
+}
+
+.table-box {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, .08);
+}
+
+.table th {
+    background: #198754;
+    color: white;
+}
+
+.table td {
+    vertical-align: middle;
+}
+
+/* ==========================================
+   BADGES & BUTTONS
+========================================== */
+
+.badge-received {
+    background: #198754;
+    color: white;
+    padding: 7px 15px;
+    border-radius: 30px;
+}
+
+.badge-pending {
+    background: #ffc107;
+    color: black;
+    padding: 7px 15px;
+    border-radius: 30px;
+}
+
+.badge-not-required {
+    background: #dc3545;
+    color: white;
+    padding: 7px 15px;
+    border-radius: 30px;
+}
+
+.btn-green {
+    background: #198754;
+    color: white;
+    border: none;
+    padding: 10px 22px;
+    border-radius: 8px;
+}
+
+.btn-green:hover {
+    background: #157347;
+    color: white;
+}
+
+/* ==========================================
+   FOOTER & RESPONSIVE
+========================================== */
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #777;
+    margin-top: auto;
+}
+
+@media(max-width:768px) {
+    .wrapper {
+        flex-direction: column;
+    }
+
+    .topbar {
+        flex-direction: column;
+        height: auto;
+        padding: 15px;
+        gap: 15px;
+    }
+
+    .search-box {
+        width: 100%;
+    }
+
+    .hero h1 {
+        font-size: 24px;
+    }
+}
+
+.task-row {
+    cursor: pointer;
+}
+
+.task-row.table-primary td {
+    background: #dbeafe !important;
+}
+/* ==========================================
+   CHECKLIST TABLE IMPROVEMENTS
+========================================== */
+
+.custom-checklist-table th {
+    background-color: #198754 !important;
+    color: white !important;
+    vertical-align: middle;
+    font-size: 14px;
+}
+
+/* Unified, seamless input box look */
+.clean-table-input {
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    background-color: #fff;
+    padding: 6px 10px;
+    font-size: 14px;
+    line-height: 1.4;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+}
+
+.clean-table-input:focus {
+    background-color: #fff;
+    border-color: #198754;
+    box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.15);
+    outline: none;
+}
+
+/* Auto-expanding dynamic textareas without ugly scrollbars/resize grips */
+textarea.auto-expand {
+    resize: none;
+    overflow: hidden;
+    min-height: 38px;
+    display: block;
+}
+
+/* Row selection focus indicator */
+.task-row.table-primary {
+    background-color: #e8f5e9 !important;
+}
+
+.task-row.table-primary .clean-table-input {
+    background-color: #f4faf6;
+}

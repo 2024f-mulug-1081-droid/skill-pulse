@@ -1,0 +1,315 @@
+{% extends "base.html" %}
+
+{% block title %}Overview Dashboard{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-2 px-3">
+
+  <!-- Header Section -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h3 class="fw-bold text-dark mb-0">Overview Dashboard</h3>
+      <p class="text-muted small mb-0">Real-time performance metrics, training schedules, and request tracking</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a href="{{ url_for('training_request_form') }}" class="btn btn-sm btn-primary fw-bold shadow-sm">
+        <i class="bi bi-plus-circle me-1"></i> New Request Form
+      </a>
+      <button onclick="window.print()" class="btn btn-sm btn-outline-secondary fw-bold shadow-sm d-print-none">
+        <i class="bi bi-printer me-1"></i> Print Overview
+      </button>
+    </div>
+  </div>
+
+  <!-- Row 1: KPI Cards -->
+  <div class="row g-2 mb-3">
+    <!-- Total Requests -->
+    <div class="col-xl-3 col-md-6">
+      <div class="card border-0 shadow-sm border-start border-4 border-primary h-100 py-1">
+        <div class="card-body py-2">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <span class="text-muted text-uppercase fw-bold small" style="font-size: 0.75rem;">Total Request Forms</span>
+              <h3 class="fw-bold text-dark mb-0 mt-1">{{ total_requests if total_requests is defined else 0 }}</h3>
+            </div>
+            <div class="p-2 bg-primary bg-opacity-10 text-primary rounded-3">
+              <i class="bi bi-file-earmark-text-fill fs-4"></i>
+            </div>
+          </div>
+          <div class="mt-1 small text-muted" style="font-size: 0.75rem;">
+            <span class="text-success fw-bold"><i class="bi bi-check-circle-fill"></i> {{ approved_count if approved_count is defined else 0 }} Approved</span> | 
+            <span class="text-warning fw-bold"><i class="bi bi-clock-history"></i> {{ pending_count if pending_count is defined else 0 }} Pending</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Monthly Trainings -->
+    <div class="col-xl-3 col-md-6">
+      <div class="card border-0 shadow-sm border-start border-4 border-success h-100 py-1">
+        <div class="card-body py-2">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <span class="text-muted text-uppercase fw-bold small" style="font-size: 0.75rem;">Current Month Trainings</span>
+              <h3 class="fw-bold text-dark mb-0 mt-1">{{ conducted_this_month if conducted_this_month is defined else 0 }} / {{ planned_this_month if planned_this_month is defined else 0 }}</h3>
+            </div>
+            <div class="p-2 bg-success bg-opacity-10 text-success rounded-3">
+              <i class="bi bi-award-fill fs-4"></i>
+            </div>
+          </div>
+          <div class="mt-1 small text-muted" style="font-size: 0.75rem;">
+            <span>Conducted vs Planned (Current Month)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Next Month Planned -->
+    <div class="col-xl-3 col-md-6">
+      <div class="card border-0 shadow-sm border-start border-4 border-info h-100 py-1">
+        <div class="card-body py-2">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <span class="text-muted text-uppercase fw-bold small" style="font-size: 0.75rem;">Next Month Planned</span>
+              <h3 class="fw-bold text-dark mb-0 mt-1">{{ next_month_planned if next_month_planned is defined else 0 }}</h3>
+            </div>
+            <div class="p-2 bg-info bg-opacity-10 text-info rounded-3">
+              <i class="bi bi-calendar-check-fill fs-4"></i>
+            </div>
+          </div>
+          <div class="mt-1 small text-muted" style="font-size: 0.75rem;">
+            <span>Scheduled for Upcoming Month</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Checklist Readiness -->
+    <div class="col-xl-3 col-md-6">
+      <div class="card border-0 shadow-sm border-start border-4 border-warning h-100 py-1">
+        <div class="card-body py-2">
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <span class="text-muted text-uppercase fw-bold small" style="font-size: 0.75rem;">Checklist Readiness</span>
+              <h3 class="fw-bold text-dark mb-0 mt-1">{{ checklist_completion_pct if checklist_completion_pct is defined else progress if progress is defined else 0 }}%</h3>
+            </div>
+            <div class="p-2 bg-warning bg-opacity-10 text-warning rounded-3">
+              <i class="bi bi-list-check fs-4"></i>
+            </div>
+          </div>
+          <div class="mt-1 small text-muted" style="font-size: 0.75rem;">
+            <span>Pre & Post Management Tasks</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 2: Analytics Charts -->
+  <div class="row g-2 mb-3">
+    <!-- Bar Chart -->
+    <div class="col-lg-8">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white border-0 py-2 d-flex justify-content-between align-items-center">
+          <h6 class="fw-bold text-dark mb-0"><i class="bi bi-bar-chart-line-fill text-primary me-2"></i>Planned vs. Conducted Trainings</h6>
+          <span class="badge bg-light text-dark border" style="font-size: 0.7rem;">Live Analytics</span>
+        </div>
+        <div class="card-body py-1">
+          <div style="height: 220px; position: relative;">
+            <canvas id="plannedVsConductedChart" 
+                    data-planned='{{ (planned_data if planned_data is defined else [0,0,0,0,0,0,0,0,0]) | tojson }}'
+                    data-conducted='{{ (conducted_data if conducted_data is defined else [0,0,0,0,0,0,0,0,0]) | tojson }}'></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Donut Chart -->
+    <div class="col-lg-4">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white border-0 py-2">
+          <h6 class="fw-bold text-dark mb-0"><i class="bi bi-pie-chart-fill text-info me-2"></i>Approval & Schedule Status</h6>
+        </div>
+        <div class="card-body py-1 d-flex align-items-center justify-content-center">
+          <div style="height: 220px; width: 100%; position: relative;">
+            <canvas id="approvalStatusChart" 
+                    data-approved="{{ approved_count if approved_count is defined else 0 }}"
+                    data-pending="{{ pending_count if pending_count is defined else 0 }}"
+                    data-draft="{{ draft_count if draft_count is defined else 0 }}"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 3: Checklist & Schedule -->
+  <div class="row g-2">
+    <!-- Dynamic Checklist Task Progress -->
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white border-0 py-2 d-flex justify-content-between align-items-center">
+          <h6 class="fw-bold text-dark mb-0"><i class="bi bi-check2-square text-warning me-2"></i>Management Checklist Status</h6>
+          <a href="{{ url_for('checklist') }}" class="btn btn-xs btn-outline-primary py-0 px-2" style="font-size: 0.75rem;">View Checklist</a>
+        </div>
+        <div class="card-body py-2">
+          {% set total_c = total if total is defined else 0 %}
+          {% set rec_c = received if received is defined else 0 %}
+          {% set pend_c = pending if pending is defined else 0 %}
+          {% set not_req = not_required if not_required is defined else 0 %}
+
+          <div class="mb-2">
+            <div class="d-flex justify-content-between small fw-bold mb-1" style="font-size: 0.78rem;">
+              <span>Overall Completion Rate</span>
+              <span>{{ progress if progress is defined else 0 }}%</span>
+            </div>
+            <div class="progress" style="height: 6px;">
+              <div class="progress-bar bg-success" role="progressbar" style="width: {{ progress if progress is defined else 0 }}%;"></div>
+            </div>
+          </div>
+
+          <div class="mb-2">
+            <div class="d-flex justify-content-between small fw-bold mb-1" style="font-size: 0.78rem;">
+              <span>Tasks Received / Completed</span>
+              <span>{{ rec_c }} Items</span>
+            </div>
+            <div class="progress" style="height: 6px;">
+              <div class="progress-bar bg-primary" role="progressbar" style="width: {{ (rec_c / total_c * 100) if total_c > 0 else 0 }}%;"></div>
+            </div>
+          </div>
+
+          <div class="mb-2">
+            <div class="d-flex justify-content-between small fw-bold mb-1" style="font-size: 0.78rem;">
+              <span>Tasks Pending</span>
+              <span>{{ pend_c }} Items</span>
+            </div>
+            <div class="progress" style="height: 6px;">
+              <div class="progress-bar bg-warning" role="progressbar" style="width: {{ (pend_c / total_c * 100) if total_c > 0 else 0 }}%;"></div>
+            </div>
+          </div>
+
+          <div class="mb-1">
+            <div class="d-flex justify-content-between small fw-bold mb-1" style="font-size: 0.78rem;">
+              <span>Not Required / Optional</span>
+              <span>{{ not_req }} Items</span>
+            </div>
+            <div class="progress" style="height: 6px;">
+              <div class="progress-bar bg-secondary" role="progressbar" style="width: {{ (not_req / total_c * 100) if total_c > 0 else 0 }}%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Upcoming Schedule Table -->
+    <div class="col-lg-6">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-header bg-white border-0 py-2 d-flex justify-content-between align-items-center">
+          <h6 class="fw-bold text-dark mb-0"><i class="bi bi-calendar3 text-danger me-2"></i>Upcoming Scheduled Trainings</h6>
+          <a href="{{ url_for('training_schedule') }}" class="btn btn-xs btn-outline-secondary py-0 px-2" style="font-size: 0.75rem;">Schedule View</a>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" style="font-size: 0.8rem;">
+              <thead class="table-light">
+                <tr>
+                  <th class="ps-3 py-2">Day/Time</th>
+                  <th class="py-2">Session Title</th>
+                  <th class="py-2">Trainer Name</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% if schedules and schedules|length > 0 %}
+                  {% for s in schedules[:5] %}
+                  <tr>
+                    <td class="ps-3 py-2 text-nowrap fw-bold">{{ s.day_time or 'N/A' }}</td>
+                    <td class="py-2">{{ s.session_title or 'Untitled Session' }}</td>
+                    <td class="py-2"><span class="badge bg-light text-dark border">{{ s.trainer_name or 'Not Assigned' }}</span></td>
+                  </tr>
+                  {% endfor %}
+                {% elif upcoming_sessions and upcoming_sessions|length > 0 %}
+                  {% for s in upcoming_sessions[:5] %}
+                  <tr>
+                    <td class="ps-3 py-2 text-nowrap fw-bold">{{ s.day_time or 'N/A' }}</td>
+                    <td class="py-2">{{ s.session_title or 'Untitled Session' }}</td>
+                    <td class="py-2"><span class="badge bg-light text-dark border">{{ s.trainer_name or 'Not Assigned' }}</span></td>
+                  </tr>
+                  {% endfor %}
+                {% else %}
+                  <tr>
+                    <td colspan="3" class="text-center py-4 text-muted">
+                      <i class="bi bi-calendar-x fs-4 d-block mb-1"></i>
+                      No upcoming training sessions scheduled.
+                    </td>
+                  </tr>
+                {% endif %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    // 1. Chart 1: Bar Chart
+    const barCtx = document.getElementById('plannedVsConductedChart');
+    if (barCtx) {
+        const plannedData = JSON.parse(barCtx.dataset.planned);
+        const conductedData = JSON.parse(barCtx.dataset.conducted);
+
+        new Chart(barCtx, {
+            type: 'bar',
+            data: {
+                labels: ['Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
+                datasets: [
+                    {
+                        label: 'Planned',
+                        data: plannedData,
+                        backgroundColor: '#0d6efd'
+                    },
+                    {
+                        label: 'Conducted',
+                        data: conductedData,
+                        backgroundColor: '#198754'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+    }
+
+    // 2. Chart 2: Donut Chart
+    const donutCtx = document.getElementById('approvalStatusChart');
+    if (donutCtx) {
+        const approved = parseInt(donutCtx.dataset.approved) || 0;
+        const pending = parseInt(donutCtx.dataset.pending) || 0;
+        const draft = parseInt(donutCtx.dataset.draft) || 0;
+
+        new Chart(donutCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Approved', 'Pending', 'Draft'],
+                datasets: [{
+                    data: [approved, pending, draft],
+                    backgroundColor: ['#198754', '#ffc107', '#6c757d']
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

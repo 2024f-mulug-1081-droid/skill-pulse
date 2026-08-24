@@ -1,0 +1,313 @@
+{% extends "base.html" %}
+
+{% block title %}Accommodation{% endblock %}
+
+{% block content %}
+<!-- Custom CSS for Auto-Adjustable & Expandable Table Cells -->
+<style>
+  /* Table cells expand automatically based on text length and font size */
+  #accommodationTable th, 
+  #accommodationTable td {
+    white-space: normal !important;      /* Text wraps automatically to next line */
+    word-break: break-word !important;  /* Long words break nicely instead of hiding */
+    overflow: visible !important;        /* Prevents text clipping/hiding */
+    min-height: 40px;                   /* Minimum height for proper look */
+    height: auto !important;             /* Cell height grows dynamically with content */
+    vertical-align: middle;
+  }
+
+  /* Focus effect for editable cells */
+  #accommodationTable td[contenteditable="true"]:focus,
+  #accommodationTable th[contenteditable="true"]:focus {
+    background-color: #f0f7ff !important;
+    outline: 2px solid #337ab7 !important;
+    border-radius: 3px;
+  }
+</style>
+
+<!-- Full-width container with zero padding -->
+<div class="container-fluid p-0 m-0 w-100">
+
+  <!-- Top Control Bar (Hidden during print) -->
+  <div class="d-flex justify-content-between align-items-center p-2 bg-white border-bottom d-print-none position-sticky top-0 z-3">
+    <small class="text-muted fw-bold ps-2">
+      <i class="bi bi-info-circle me-1"></i> Shortcuts: 
+      <kbd>Shift</kbd> + <kbd>Delete</kbd> (Delete Row) &nbsp;|&nbsp; 
+      <kbd>Alt</kbd> + <kbd>Delete</kbd> (Delete Column)
+    </small>
+    <div class="d-flex gap-2">
+      <button onclick="addNewRow()" class="btn btn-sm btn-outline-primary fw-bold shadow-sm">
+        <i class="bi bi-plus-lg me-1"></i> Add Row
+      </button>
+      <button onclick="addNewColumn()" class="btn btn-sm btn-outline-primary fw-bold shadow-sm">
+        <i class="bi bi-plus-lg me-1"></i> Add Column
+      </button>
+      <button type="button" class="btn btn-sm btn-warning" onclick="window.print()">
+        Print Section
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="w-100 p-0 m-0" style="background: #ffffff;">
+
+    <!-- Banner Header -->
+    <div class="text-center text-white fw-bold py-2 w-100" style="background-color: #1a4d7c; font-size: 1.25rem; letter-spacing: 0.5px;">
+      3. ACCOMMODATION
+    </div>
+
+    <!-- Accommodation Table -->
+    <div class="table-responsive w-100 m-0 p-0">
+      <table class="table table-bordered mb-0 align-middle w-100" id="accommodationTable" style="border-color: #b0c4de;">
+        <thead>
+          <tr class="text-white text-center align-middle" style="background-color: #337ab7; font-size: 0.95rem;">
+            <th style="min-width: 50px;" class="py-2" contenteditable="true">Sr.</th>
+            <th style="min-width: 200px;" class="py-2" contenteditable="true">Description</th>
+            <th style="min-width: 130px;" class="py-2" contenteditable="true">Per Person (PKR)</th>
+            <th style="min-width: 80px;" class="py-2" contenteditable="true">Days</th>
+            <th style="min-width: 150px;" class="py-2" contenteditable="true">Persons (Accommodation)</th>
+            <th style="min-width: 130px;" class="py-2" contenteditable="true">Amount (PKR)</th>
+            <th style="min-width: 110px;" class="py-2" contenteditable="true">Payment Mode</th>
+            <th style="min-width: 150px;" class="py-2" contenteditable="true">Remarks</th>
+          </tr>
+        </thead>
+        <tbody style="font-size: 0.92rem;">
+          <tr>
+            <td class="text-center">1</td>
+            <td class="ps-3" contenteditable="true">Hotel Accommodation</td>
+            <td class="text-center fw-bold rate-cell" contenteditable="true" style="color: #0000cc !important;">2,066</td>
+            <td class="text-center fw-bold days-cell" contenteditable="true" style="color: #0000cc !important;">1</td>
+            <td class="text-center fw-bold persons-cell" contenteditable="true" style="color: #008000 !important;">11</td>
+            <td class="text-end pe-3 fw-bold amount-cell">22,726</td>
+            <td class="text-center mode-cell" contenteditable="true">Cash</td>
+            <td contenteditable="true"></td>
+          </tr>
+          <tr>
+            <td class="text-center">2</td>
+            <td class="ps-3" contenteditable="true">Hotel Accommodation</td>
+            <td class="text-center fw-bold rate-cell" contenteditable="true" style="color: #0000cc !important;">2,060</td>
+            <td class="text-center fw-bold days-cell" contenteditable="true" style="color: #0000cc !important;">3</td>
+            <td class="text-center fw-bold persons-cell" contenteditable="true" style="color: #008000 !important;">50</td>
+            <td class="text-end pe-3 fw-bold amount-cell">309,000</td>
+            <td class="text-center mode-cell" contenteditable="true">Cash</td>
+            <td contenteditable="true"></td>
+          </tr>
+          <tr>
+            <td class="text-center">3</td>
+            <td class="ps-3" contenteditable="true">Hotel Accommodation</td>
+            <td class="text-center fw-bold rate-cell" contenteditable="true" style="color: #0000cc !important;">0</td>
+            <td class="text-center fw-bold days-cell" contenteditable="true" style="color: #0000cc !important;">0</td>
+            <td class="text-center fw-bold persons-cell" contenteditable="true" style="color: #008000 !important;">18</td>
+            <td class="text-end pe-3 fw-bold amount-cell">0</td>
+            <td class="text-center mode-cell" contenteditable="true">Cash</td>
+            <td contenteditable="true"></td>
+          </tr>
+        </tbody>
+        <tfoot style="font-size: 0.95rem;">
+          <!-- TOTAL ROW -->
+          <tr style="background-color: #fff9e6;">
+            <td colspan="5" class="fw-bold ps-3">TOTAL</td>
+            <td class="text-end pe-3 fw-bold" id="totalAmount">331,726</td>
+            <td colspan="2"></td>
+          </tr>
+          <!-- IN-KIND ROW -->
+          <tr style="background-color: #fcebe6;">
+            <td colspan="5" class="fw-bold ps-3">IN-KIND</td>
+            <td class="text-end pe-3 fw-bold" id="inKindAmount">0</td>
+            <td colspan="2"></td>
+          </tr>
+          <!-- PAYABLE ROW -->
+          <tr style="background-color: #e2f0d9;">
+            <td colspan="5" class="fw-bold ps-3">PAYABLE</td>
+            <td class="text-end pe-3 fw-bold" id="payableAmount">331,726</td>
+            <td colspan="2"></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// Load persistent table state and calculate totals on page load
+document.addEventListener('DOMContentLoaded', function() {
+  loadSavedTableState();
+  calculateTotals();
+});
+
+// Event listener for real-time calculations and state saving
+document.getElementById('accommodationTable').addEventListener('input', function(e) {
+  calculateTotals();
+  saveTableState();
+});
+
+// Core Formula: Rate * Days * Persons = Row Amount (Includes negative checks)
+function calculateTotals() {
+  const rows = document.querySelectorAll('#accommodationTable tbody tr');
+  let grandTotal = 0;
+  let inKindTotal = 0;
+
+  rows.forEach(row => {
+    const rateCell = row.querySelector('.rate-cell');
+    const daysCell = row.querySelector('.days-cell');
+    const personsCell = row.querySelector('.persons-cell');
+    const amountCell = row.querySelector('.amount-cell');
+    const modeCell = row.querySelector('.mode-cell');
+
+    if (rateCell && daysCell && personsCell && amountCell) {
+      let rate = parseFloat(rateCell.innerText.replace(/,/g, '')) || 0;
+      let days = parseFloat(daysCell.innerText.replace(/,/g, '')) || 0;
+      let persons = parseFloat(personsCell.innerText.replace(/,/g, '')) || 0;
+      
+      // Negative protection
+      rate = rate < 0 ? 0 : rate;
+      days = days < 0 ? 0 : days;
+      persons = persons < 0 ? 0 : persons;
+
+      const lineTotal = rate * days * persons;
+      amountCell.innerText = lineTotal > 0 ? lineTotal.toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 2}) : '0';
+      
+      grandTotal += lineTotal;
+
+      if (modeCell && modeCell.innerText.trim().toLowerCase().includes('in-kind')) {
+        inKindTotal += lineTotal;
+      }
+    }
+  });
+
+  const payableTotal = grandTotal - inKindTotal;
+
+  if (document.getElementById('totalAmount')) {
+    document.getElementById('totalAmount').innerText = grandTotal > 0 ? grandTotal.toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 2}) : '0';
+  }
+  if (document.getElementById('inKindAmount')) {
+    document.getElementById('inKindAmount').innerText = inKindTotal > 0 ? inKindTotal.toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 2}) : '0';
+  }
+  if (document.getElementById('payableAmount')) {
+    document.getElementById('payableAmount').innerText = payableTotal > 0 ? payableTotal.toLocaleString('en-US', {minimumFractionDigits: 0, maximumFractionDigits: 2}) : '0';
+  }
+
+  // Live Sync with budget_summary.html
+  updateLocalStorage('accommodation', grandTotal, payableTotal, inKindTotal);
+}
+
+// Function to update localStorage for Summary Page (Supports object mapping & direct sub-keys)
+function updateLocalStorage(sectionKey, total, payable, inKind) {
+  let budgetData = JSON.parse(localStorage.getItem('budgetTotals')) || {};
+  budgetData[sectionKey] = {
+    total: parseFloat(total) || 0,
+    payable: parseFloat(payable) || 0,
+    in_kind: parseFloat(inKind) || 0
+  };
+  localStorage.setItem('budgetTotals', JSON.stringify(budgetData));
+
+  // Direct Key Syncing for Summary Fallback
+  localStorage.setItem('category_accommodation', total);
+  localStorage.setItem('sub_accommodation', total);
+}
+
+// Table State Persistence
+function saveTableState() {
+  const tableHtml = document.getElementById('accommodationTable').innerHTML;
+  localStorage.setItem('accommodationTableHtml', tableHtml);
+}
+
+function loadSavedTableState() {
+  const savedHtml = localStorage.getItem('accommodationTableHtml');
+  if (savedHtml) {
+    document.getElementById('accommodationTable').innerHTML = savedHtml;
+  }
+}
+
+// Shortcuts: Shift+Delete (Delete Row), Alt+Delete (Delete Column)
+document.getElementById('accommodationTable').addEventListener('keydown', function(e) {
+  const isDeleteKey = (e.key === 'Delete' || e.key === 'Backspace');
+  const cell = e.target;
+  
+  if (!isDeleteKey || (cell.tagName !== 'TD' && cell.tagName !== 'TH')) return;
+
+  const table = document.getElementById('accommodationTable');
+
+  if (e.shiftKey) {
+    const row = cell.closest('tr');
+    const tbody = table.querySelector('tbody');
+    
+    if (row && tbody.rows.length > 1) {
+      e.preventDefault();
+      row.remove();
+      updateSerialNumbers();
+      calculateTotals();
+      saveTableState();
+    }
+  } else if (e.altKey) {
+    const colIndex = cell.cellIndex;
+    const headerRow = table.querySelector('thead tr');
+    
+    if (headerRow.children.length > 1) {
+      e.preventDefault();
+      headerRow.children[colIndex].remove();
+      const rows = table.querySelectorAll('tbody tr');
+      rows.forEach(r => r.children[colIndex].remove());
+      calculateTotals();
+      saveTableState();
+    }
+  }
+});
+
+// Auto Serial Numbering
+function updateSerialNumbers() {
+  const tbody = document.querySelector('#accommodationTable tbody');
+  Array.from(tbody.rows).forEach((row, idx) => {
+    if (row.children[0]) {
+      row.children[0].innerText = idx + 1;
+    }
+  });
+}
+
+// Dynamic Add Row
+function addNewRow() {
+  const table = document.getElementById('accommodationTable');
+  const tbody = table.querySelector('tbody');
+  const srNum = tbody.rows.length + 1;
+
+  const newRow = document.createElement('tr');
+  newRow.innerHTML = `
+    <td class="text-center">${srNum}</td>
+    <td class="ps-3" contenteditable="true">Hotel Accommodation</td>
+    <td class="text-center fw-bold rate-cell" contenteditable="true" style="color: #0000cc !important;">0</td>
+    <td class="text-center fw-bold days-cell" contenteditable="true" style="color: #0000cc !important;">1</td>
+    <td class="text-center fw-bold persons-cell" contenteditable="true" style="color: #008000 !important;">0</td>
+    <td class="text-end pe-3 fw-bold amount-cell">0</td>
+    <td class="text-center mode-cell" contenteditable="true">Cash</td>
+    <td contenteditable="true"></td>
+  `;
+
+  tbody.appendChild(newRow);
+  calculateTotals();
+  saveTableState();
+}
+
+// Dynamic Add Column
+function addNewColumn() {
+  const table = document.getElementById('accommodationTable');
+  const headerRow = table.querySelector('thead tr');
+  const bodyRows = table.querySelectorAll('tbody tr');
+
+  const newTh = document.createElement('th');
+  newTh.className = "py-2 text-center";
+  newTh.contentEditable = "true";
+  newTh.innerText = "New Column";
+  headerRow.appendChild(newTh);
+
+  bodyRows.forEach(row => {
+    const newTd = document.createElement('td');
+    newTd.contentEditable = "true";
+    newTd.className = "text-center";
+    newTd.innerText = "-";
+    row.appendChild(newTd);
+  });
+  saveTableState();
+}
+</script>
+{% endblock %}

@@ -1,0 +1,339 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Alkhidmat Training Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+
+    <!-- HERO SECTION -->
+    <div class="hero card bg-success text-white shadow border-0 rounded-3 p-4 mb-4">
+        <div class="row align-items-center">
+            <div class="col-lg-8">
+                <h1 class="fw-bold mb-2">
+                    <i class="bi bi-hand-thumbs-up-fill me-2"></i>Good Morning, Training Team
+                </h1>
+                <p class="fs-5 mb-3 opacity-75">
+                    Welcome to the Alkhidmat Foundation Training Management Dashboard.
+                </p>
+
+                <div class="hero-progress bg-white bg-opacity-10 p-3 rounded-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <h6 class="mb-0 fw-bold">Overall Training Progress</h6>
+                        <span class="fw-bold fs-6">{{ progress|default(0) }}%</span>
+                    </div>
+                    <div class="progress" style="height: 18px;">
+                        <div class="progress-bar bg-warning progress-bar-striped progress-bar-animated fw-bold text-dark fs-6"
+                             role="progressbar"
+                             style="width: {{ progress|default(0) }}%;"
+                             aria-valuenow="{{ progress|default(0) }}" 
+                             aria-valuemin="0" 
+                             aria-valuemax="100">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4 text-center d-none d-lg-block">
+                <i class="bi bi-clipboard-data-fill" style="font-size: 110px; opacity: 0.9;"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- STATISTICS CARDS -->
+    <div class="row g-4 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="card shadow border-0 rounded-3 text-center py-3">
+                <div class="card-body p-2">
+                    <i class="bi bi-list-check text-success" style="font-size: 2.2rem;"></i>
+                    <h6 class="text-muted fw-bold mt-2 mb-1">Total Tasks</h6>
+                    <h2 class="fw-bold mb-0 text-dark">{{ total|default(0) }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="card shadow border-0 rounded-3 text-center py-3">
+                <div class="card-body p-2">
+                    <i class="bi bi-check-circle-fill text-success" style="font-size: 2.2rem;"></i>
+                    <h6 class="text-muted fw-bold mt-2 mb-1">Received</h6>
+                    <h2 class="fw-bold mb-0 text-success">{{ received|default(0) }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="card shadow border-0 rounded-3 text-center py-3">
+                <div class="card-body p-2">
+                    <i class="bi bi-hourglass-split text-warning" style="font-size: 2.2rem;"></i>
+                    <h6 class="text-muted fw-bold mt-2 mb-1">Pending</h6>
+                    <h2 class="fw-bold mb-0 text-warning">{{ pending|default(0) }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="card shadow border-0 rounded-3 text-center py-3">
+                <div class="card-body p-2">
+                    <i class="bi bi-x-circle-fill text-danger" style="font-size: 2.2rem;"></i>
+                    <h6 class="text-muted fw-bold mt-2 mb-1">Not Required</h6>
+                    <h2 class="fw-bold mb-0 text-danger">{{ not_required|default(0) }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TRAINING INFORMATION -->
+    <div class="card shadow border-0 rounded-3 mb-4">
+        <div class="card-header bg-success text-white py-3">
+            <h4 class="mb-0 fw-bold">
+                <i class="bi bi-mortarboard-fill me-2"></i>Training Information
+            </h4>
+        </div>
+        <div class="card-body p-4">
+            <div class="row g-3">
+                <div class="col-md-6 col-lg-4">
+                    <label class="fw-bold text-muted small text-uppercase">Program</label>
+                    <p class="fs-5 fw-semibold mb-0 text-dark">{{ training.program if training and training.program else 'N/A' }}</p>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <label class="fw-bold text-muted small text-uppercase">Training Name</label>
+                    <p class="fs-5 fw-semibold mb-0 text-dark">{{ training.training_name if training and training.training_name else 'N/A' }}</p>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <label class="fw-bold text-muted small text-uppercase">Venue</label>
+                    <p class="fs-5 fw-semibold mb-0 text-dark">{{ training.venue if training and training.venue else 'N/A' }}</p>
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <label class="fw-bold text-muted small text-uppercase">Manager</label>
+                    <p class="fs-5 fw-semibold mb-0 text-dark">{{ training.manager if training and training.manager else 'N/A' }}</p>
+                    {% if training and training.manager_phone %}
+                        <small class="text-muted"><i class="bi bi-telephone-fill me-1"></i>{{ training.manager_phone }}</small>
+                    {% endif %}
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <label class="fw-bold text-muted small text-uppercase">Coordinator</label>
+                    <p class="fs-5 fw-semibold mb-0 text-dark">{{ training.coordinator if training and training.coordinator else 'N/A' }}</p>
+                    {% if training and training.coordinator_phone %}
+                        <small class="text-muted"><i class="bi bi-telephone-fill me-1"></i>{{ training.coordinator_phone }}</small>
+                    {% endif %}
+                </div>
+
+                <div class="col-md-6 col-lg-4">
+                    <label class="fw-bold text-muted small text-uppercase">Duration Dates</label>
+                    <p class="fs-5 fw-semibold mb-0 text-dark">
+                        {{ training.start_date if training and training.start_date else 'N/A' }} 
+                        {% if training and training.end_date %}- {{ training.end_date }}{% endif %}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CHARTS SECTION -->
+    <div class="row mb-4">
+        <!-- Pie Chart -->
+        <div class="col-lg-6 mb-4 mb-lg-0">
+            <div class="card shadow border-0 rounded-3 h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold text-success mb-0">
+                            <i class="bi bi-pie-chart-fill me-2"></i>Task Status Overview
+                        </h5>
+                        <span class="badge bg-success px-3 py-2 fs-6">
+                            {{ progress|default(0) }}% Complete
+                        </span>
+                    </div>
+                    <div style="position: relative; height: 280px;">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bar Chart -->
+        <div class="col-lg-6">
+            <div class="card shadow border-0 rounded-3 h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold text-success mb-0">
+                            <i class="bi bi-bar-chart-fill me-2"></i>Task Summary
+                        </h5>
+                    </div>
+                    <div style="position: relative; height: 280px;">
+                        <canvas id="barChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RECENT ACTIVITIES & UPCOMING TASKS -->
+    <div class="row align-items-stretch">
+        <!-- Recent Activities -->
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow border-0 rounded-3 h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold text-success mb-0">
+                            <i class="bi bi-clock-history me-2"></i>Recent Activities
+                        </h5>
+                       <a href="{{ url_for('checklist') }}" class="btn btn-sm btn-outline-success">  View All Checklist</a>
+                            
+                    
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th style="width: 10%;">#</th>
+                                    <th style="width: 40%;">Task</th>
+                                    <th style="width: 30%;">Assigned To</th>
+                                    <th style="width: 20%;" class="text-center">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% set tasks_list = recent_activities or upcoming_tasks %}
+                                {% if tasks_list %}
+                                    {% for task in tasks_list %}
+                                    <tr>
+                                        <td class="fw-bold">{{ task.sr_no }}</td>
+                                        <td>{{ task.item }}</td>
+                                        <td class="text-secondary">{{ task.assigned_to or 'Unassigned' }}</td>
+                                        <td class="text-center">
+                                            {% if task.status == "Received" %}
+                                                <span class="badge bg-success w-100 py-2">Received</span>
+                                            {% elif task.status == "Pending" %}
+                                                <span class="badge bg-warning text-dark w-100 py-2">Pending</span>
+                                            {% else %}
+                                                <span class="badge bg-danger w-100 py-2">Not Required</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                {% else %}
+                                    <tr>
+                                        <td colspan="4" class="text-center py-3 text-muted">
+                                            No tasks recorded yet.
+                                        </td>
+                                    </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upcoming / Pending Tasks -->
+        <div class="col-lg-4 mb-4">
+            <div class="card shadow border-0 rounded-3 h-100">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold text-success mb-3">
+                        <i class="bi bi-calendar-event me-2"></i>Upcoming Pending Tasks
+                    </h5>
+
+                    <div class="list-group list-group-flush task-scroll overflow-auto" style="max-height: 320px;">
+                        {% if upcoming_tasks %}
+                            {% for task in upcoming_tasks %}
+                            <div class="list-group-item px-0 py-3 border-bottom">
+                                <h6 class="mb-1 fw-semibold text-dark">{{ task.item }}</h6>
+                                <div class="d-flex justify-content-between align-items-center mt-2">
+                                    <small class="text-muted">
+                                        <i class="bi bi-person me-1"></i>{{ task.assigned_to or 'Unassigned' }}
+                                    </small>
+                                    <span class="badge bg-warning text-dark">Pending</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="text-center py-4 text-muted">
+                                <i class="bi bi-check2-all text-success display-6 mb-2 d-block"></i>
+                                All tasks are up to date!
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Common Chart Data with Jinja Defaults
+    const chartData = [
+        {{ received|default(0) }}, 
+        {{ pending|default(0) }}, 
+        {{ not_required|default(0) }}
+    ];
+    const chartColors = ["#198754", "#ffc107", "#dc3545"];
+    const chartLabels = ["Received", "Pending", "Not Required"];
+
+    // PIE CHART
+    const pieCanvas = document.getElementById("statusChart");
+    if (pieCanvas) {
+        new Chart(pieCanvas, {
+            type: "pie",
+            data: {
+                labels: chartLabels,
+                datasets: [{
+                    data: chartData,
+                    backgroundColor: chartColors
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    }
+                }
+            }
+        });
+    }
+
+    // BAR CHART
+    const barCanvas = document.getElementById("barChart");
+    if (barCanvas) {
+        new Chart(barCanvas, {
+            type: "bar",
+            data: {
+                labels: chartLabels,
+                datasets: [{
+                    label: "Tasks Count",
+                    data: chartData,
+                    backgroundColor: chartColors
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            stepSize: 1
+                        }
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
